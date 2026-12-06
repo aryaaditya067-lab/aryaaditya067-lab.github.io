@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aditya Arya — B.Tech CSE student at DSATM, Bengaluru. Android and Wear OS developer who also builds for the web.">
+  <meta property="og:title" content="Aditya Arya — Android & Wear OS Developer">
+  <meta property="og:description" content="Games and tools for the wrist, Android apps in Kotlin, and web apps in React.">
+  <meta property="og:image" content="https://aryaaditya067-lab.github.io/night-village.png">
+  <meta name="theme-color" content="#f5efe4">
+  <title>Aditya Arya — Android & Wear OS Developer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='none' stroke='%23c76236' stroke-width='3'/%3E%3Cpath d='M20 10 L20 20 L27 24' fill='none' stroke='%23c76236' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+  <script type="importmap">{"imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+
+  <style>
+    /* ===== UNIFIED DESIGN SYSTEM ===== */
+    :root {
+      --bg: #f5efe4;
+      --panel: rgba(255, 251, 245, 0.88);
+      --ink: #241f19;
+      --muted: #55503f;
+      --orange: #c76236;
+      --orange-light: rgba(199, 98, 54, 0.3);
+      --orange2: #e39a6b;
+      --green: #566141;
+      --line: rgba(52, 45, 37, 0.12);
+      --shadow-sm: 0 10px 25px rgba(74, 59, 39, 0.06);
+      --shadow-lg: 0 30px 80px rgba(55, 45, 33, 0.12);
+      --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image: 
+        linear-gradient(rgba(61,53,43,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61,53,43,.04) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, .hand { font-family: 'Caveat', cursive; }
+    ::selection { background: var(--orange); color: #fff; }
+
+    #mouse-glow {
+      position: fixed; top: 0; left: 0; width: 60vw; height: 60vw; max-width: 600px; max-height: 600px;
+      background: radial-gradient(circle, rgba(199, 98, 54, 0.10) 0%, transparent 70%);
+      border-radius: 50%; transform: translate(-50%, -50%);
+      pointer-events: none; z-index: -1; filter: blur(40px);
+      will-change: transform;
+    }
+
+    /* ===== NAVIGATION ===== */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 500; display: flex;
+      justify-content: space-between; align-items: center;
+      padding: 20px 6vw; transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    nav.scrolled {
+      background: rgba(245, 239, 228, 0.92);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 15px 6vw; box-shadow: var(--shadow-sm);
+    }
+    .logo { font-family: 'Caveat'; font-weight: 700; font-size: 2.2rem; color: var(--orange); display: flex; align-items: center; gap: 8px; }
+    .logo svg { width: 32px; height: 32px; }
+    .navlinks { display: flex; align-items: center; gap: 32px; font-family: 'JetBrains Mono'; font-size: 0.8rem; font-weight: 500;}
+    .navlinks a, .nav-more { position: relative; color: #4a4436; transition: color 0.3s; border: none; background: none; font: inherit; cursor: pointer; }
+    .navlinks a:hover, .nav-more:hover { color: var(--ink); }
+    
+    .avail {
+      display: flex; align-items: center; gap: 8px; color: var(--green);
+      border: 1px solid rgba(86, 97, 65, 0.35); padding: 8px 16px; border-radius: 100px;
+      background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(10px); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .avail:hover { transform: scale(1.05); }
+    .avail::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+    @keyframes blink { 50% { opacity: 0.3; transform: scale(0.8); } }
+
+    .glass {
+      background: var(--panel); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%);
+      border: 1px solid rgba(255,255,255,0.6); box-shadow: var(--shadow-lg), var(--inner-glow);
+    }
+
+    /* ===== HERO SECTION ===== */
+    main { padding: 12vh 6vw 0; }
+    .hero-container { border-radius: 32px; padding: 80px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 50px; align-items: center; min-height: 70vh; position: relative; overflow: hidden; transform-style: preserve-3d; will-change: transform; }
+    main { perspective: 1800px; }
+    
+    .reveal-text { overflow: hidden; display: block; }
+    .reveal-text span { display: block; transform: translateY(100%); }
+    
+    .eyebrow { font: 600 0.85rem 'JetBrains Mono'; color: var(--green); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(3.2rem, 6vw, 6.5rem); line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 20px; color: var(--ink); }
+    .hero h1 .accent { color: var(--orange); position: relative; display: inline-block; }
+    .hero h1 .accent svg { position: absolute; left: -5%; bottom: -10px; width: 110%; height: 20px; z-index: -1;}
+    .hero p.sub { font-size: 1.1rem; line-height: 1.8; color: var(--muted); max-width: 50ch; margin-bottom: 30px;}
+    
+    .skillrow { display: flex; flex-wrap: wrap; gap: 10px; }
+    .skillrow span {
+      font: 500 0.75rem 'JetBrains Mono'; padding: 8px 16px; border: 1.5px solid var(--orange-light);
+      border-radius: 100px; background: rgba(255,255,255,0.85); color: var(--ink); 
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); cursor: default;
+    }
+    .skillrow span:hover { background: #fff; border-color: var(--orange); transform: translateY(-5px) scale(1.05); box-shadow: 0 10px 20px rgba(199,98,54,0.15); }
+
+    .doodle-wrap { position: relative; width: 100%; height: 100%; display: grid; place-items: center; perspective: 1000px;}
+    .orb {
+      position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+      background: radial-gradient(circle at 35% 30%, rgba(199,98,54,.35), rgba(199,98,54,0) 70%);
+      filter: blur(2px);
+    }
+    .orb-1 { width: 70px; height: 70px; top: 8%; left: 4%; }
+    .orb-2 { width: 46px; height: 46px; bottom: 12%; right: 8%; background: radial-gradient(circle at 35% 30%, rgba(86,97,65,.35), rgba(86,97,65,0) 70%); }
+    .orb-3 { width: 30px; height: 30px; top: 45%; right: 2%; }
+    .doodle { width: 100%; max-width: 480px; filter: drop-shadow(0 30px 40px rgba(199,98,54,0.2)); transform-style: preserve-3d; animation: float 6s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotateX(0) rotateZ(0deg); } 50% { transform: translateY(-20px) rotateX(6deg) rotateY(6deg) rotateZ(-1.5deg); } }
+    
+    .doodle path, .doodle circle, .doodle rect, .doodle line { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .doodle .fill-ink { fill: var(--ink); stroke: none; }
+    .doodle .fill-paper { fill: #fcf9f2; stroke: var(--orange); }
+    .doodle .accent-green { stroke: var(--green); }
+    .doodle .thin { stroke-width: 1.5; }
+
+    /* ===== MARQUEE ===== */
+    .marquee-container { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 15px 0; margin-top: 60px; overflow: hidden; }
+    .marquee-track { display: flex; gap: 50px; font: 600 0.7rem 'JetBrains Mono'; color: var(--muted); letter-spacing: 0.15em; white-space: nowrap; }
+    .marquee-track i { color: var(--orange); font-style: normal; }
+
+    /* ===== SECTIONS ===== */
+    section { max-width: 1200px; margin: 120px auto 0; padding: 0 4vw; }
+    .sec-head { display: flex; align-items: baseline; gap: 0; margin-bottom: 50px; overflow: hidden;}
+    .sec-num { font: 600 0.9rem 'JetBrains Mono'; color: var(--orange); }
+    .sec-head h2 { font-size: clamp(2.6rem, 4vw, 3.6rem); line-height: 1; }
+
+    /* About Section */
+    .about-container { border-radius: 32px; padding: 70px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 80px; border: 1.5px solid var(--orange-light); }
+    .about-copy h3 { font: 700 clamp(3rem, 5vw, 4.5rem) 'Caveat'; line-height: 0.9; margin-bottom: 25px; color: var(--ink); }
+    .about-copy p { font-size: 1.05rem; line-height: 1.9; color: var(--muted); margin-bottom: 20px; }
+    .about-copy strong { color: var(--ink); font-weight: 700; }
+    
+    .profile-card { padding: 40px; border-radius: 24px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); border: 1.5px solid var(--orange-light); transform-style: preserve-3d; will-change: transform; }
+    .profile-card:hover { box-shadow: var(--shadow-sm); border-color: var(--orange); }
+    .profile-card::before {
+      content: ""; position: absolute; width: 250px; height: 250px; border-radius: 50%;
+      background: rgba(199,98,54,.12); filter: blur(40px); right: -100px; top: -100px; z-index: -1;
+    }
+    .profile-number { font: 700 4rem 'Caveat'; color: var(--orange); line-height: 0.8; }
+    .profile-label { font: 600 0.75rem 'JetBrains Mono'; color: #6b6152; letter-spacing: 0.15em; margin-top: 15px; }
+    .profile-big { font: 700 3.5rem 'Caveat'; line-height: 0.8; margin: 25px 0; }
+    .profile-big em { color: var(--orange); font-style: normal; }
+    .profile-line { height: 1px; background: var(--orange-light); margin: 25px 0; }
+    .profile-card p { font-family: 'JetBrains Mono'; font-size: 0.85rem; font-weight: 500;}
+
+    /* ===== 3D WORK CARDS WITH ORANGE BORDERS ===== */
+    .work-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; perspective: 1500px; }
+    
+    .sticky-card {
+      position: sticky; top: 15vh;
+      margin-bottom: 5vh; border-radius: 32px; padding: 60px 80px;
+      background: rgba(255, 251, 245, 0.96);
+      border: 1.5px solid var(--orange);
+      box-shadow: 0 10px 40px rgba(199, 98, 54, 0.08);
+      display: flex; flex-direction: column; justify-content: center;
+      align-items: flex-start; min-height: 45vh; transform-origin: top center;
+      transition: box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sticky-card:hover {
+      box-shadow: 0 20px 60px rgba(199, 98, 54, 0.15);
+      border-color: var(--orange);
+    }
+    
+    .card-meta { font-family: 'JetBrains Mono'; font-size: 0.85rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px;}
+    .card-title { font-size: clamp(2.6rem, 4vw, 3.6rem); margin-bottom: 20px; line-height: 1; transition: color 0.3s;}
+    .sticky-card:hover .card-title { color: var(--orange); }
+    .card-desc { font-size: 1.1rem; color: var(--muted); margin-bottom: 40px; line-height: 1.7; max-width: 650px;}
+    
+    .card-btn {
+      display: inline-flex; align-items: center; gap: 10px; padding: 16px 32px;
+      background: var(--ink); color: #fff; border-radius: 100px;
+      font-family: 'JetBrains Mono'; font-size: 0.85rem; text-transform: uppercase;
+      transition: all 0.5s var(--ease); cursor: pointer; border: none; outline: none;
+    }
+    .card-btn:hover { background: var(--orange); transform: scale(1.05); box-shadow: 0 10px 20px rgba(199, 98, 54, 0.3); }
+
+
+
+    /* Contact content must remain visible even without JS animations. */
+    .contact .contact-kicker,
+    .contact h2,
+    .contact-copy,
+    .contact-links,
+    .contact-links a,
+    .contact .footer-bottom {
+      opacity: 1;
+      visibility: visible;
+    }
+
+
+    .contact-email {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 210px;
+      padding: 15px 24px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 100px;
+      background: rgba(255,255,255,.035);
+      color: var(--bg);
+      font-family: 'JetBrains Mono';
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    /* ===== ENHANCED MOTION ===== */
+    .sticky-card {
+      will-change: transform, opacity, filter;
+      transform-style: preserve-3d;
+      transition:
+        box-shadow .45s cubic-bezier(0.16,1,0.3,1),
+        border-color .45s cubic-bezier(0.16,1,0.3,1);
+    }
+    .card-title {
+      transform: translateZ(0);
+      transition: color .35s ease, transform .45s cubic-bezier(0.16,1,0.3,1);
+    }
+    .sticky-card:hover .card-title {
+      transform: translateX(6px);
+    }
+    .card-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 -120%;
+      width: 80%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+      transform: skewX(-20deg);
+      transition: left .65s cubic-bezier(0.16,1,0.3,1);
+    }
+    .card-btn:hover::after {
+      left: 140%;
+    }
+    .skillrow span {
+      will-change: transform;
+    }
+    .profile-card {
+      will-change: transform;
+    }
+    .contact-links a {
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-container {
+        animation: heroBreathe 7s ease-in-out infinite;
+      }
+      @keyframes heroBreathe {
+        0%, 100% { box-shadow: var(--shadow-lg), var(--inner-glow); }
+        50% { box-shadow: 0 35px 90px rgba(55,45,33,.16), var(--inner-glow); }
+      }
+    }
+
+
+    /* Safe depth effects — intentionally avoid competing with GSAP transforms. */
+    .hero-container, .about-container, .sticky-card, .profile-card {
+      box-shadow: var(--shadow-lg), var(--inner-glow);
+      transition: box-shadow .45s cubic-bezier(0.16,1,0.3,1), border-color .35s ease, transform .45s cubic-bezier(0.16,1,0.3,1);
+    }
+    .hero-container:hover, .about-container:hover, .profile-card:hover {
+      box-shadow: 0 38px 90px rgba(55,45,33,.17), var(--inner-glow);
+    }
+    .sticky-card:hover {
+      box-shadow: 0 28px 75px rgba(199,98,54,.18), inset 0 1px 0 rgba(255,255,255,.9);
+    }
+    .doodle {
+      filter: drop-shadow(0 34px 45px rgba(199,98,54,.22));
+    }
+
+    /* ===== BIG FOOTER CONTACT ===== */
+    .contact {
+      position: relative;
+      overflow: hidden;
+      width: min(1080px, calc(100% - 8vw));
+      margin: 80px auto 0;
+      padding: 70px 5vw 28px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 5%, rgba(199,98,54,.16), transparent 34%),
+        var(--ink);
+      color: var(--bg);
+      border-top-left-radius: 44px;
+      border-top-right-radius: 44px;
+    }
+    .contact::before,
+    .contact::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .contact::before {
+      width: 520px;
+      height: 520px;
+      left: -300px;
+      top: -280px;
+    }
+    .contact::after {
+      width: 420px;
+      height: 420px;
+      right: -250px;
+      bottom: -260px;
+    }
+    .contact-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    .contact-kicker {
+      font: 600 .75rem 'JetBrains Mono';
+      color: var(--orange2);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .contact h2 {
+      max-width: 850px;
+      margin: 0 auto 16px;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: .78;
+      letter-spacing: -.035em;
+    }
+    .contact-copy {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      color: rgba(245,239,228,.68);
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 55px;
+    }
+    .contact-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 145px;
+      font-family: 'JetBrains Mono';
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 15px 24px;
+      color: var(--bg);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 100px;
+      background: rgba(255,255,255,.035);
+      transition: transform .3s var(--ease), background .3s, border-color .3s;
+    }
+    .contact-links a:first-child {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+    .contact-links a:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      transform: translateY(-4px);
+    }
+    .footer-bottom {
+      font-family: 'JetBrains Mono';
+      font-size: .7rem;
+      color: rgba(255,255,255,.42);
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      padding-top: 22px;
+    }
+    @media(max-width: 620px) {
+      .contact {
+        margin-top: 55px;
+        padding: 55px 6vw 22px;
+        border-top-left-radius: 28px;
+        border-top-right-radius: 28px;
+      }
+      .contact h2 { font-size: clamp(3rem, 13vw, 4.5rem); }
+      .contact-copy { font-size: .9rem; }
+      .contact-links { margin-bottom: 40px; }
+      .contact-links a { min-width: 130px; padding: 13px 18px; }
+    }
+
+    /* ===== MODAL FLAPS ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 20px;
+      background: rgba(226,216,199,0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      opacity: 0; visibility: hidden; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+    
+    .modal-card { 
+      width: min(1000px, 96vw); max-height: 90vh; overflow-y: auto; border-radius: 32px; 
+      background: rgba(255, 251, 245, 0.99); 
+      border: 2px solid var(--orange);
+      box-shadow: 0 30px 80px rgba(199, 98, 54, 0.15), var(--inner-glow);
+      transform: translateY(50px) scale(0.95); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.open .modal-card { transform: translateY(0) scale(1); }
+    
+    .modal-card::-webkit-scrollbar { width: 8px; }
+    .modal-card::-webkit-scrollbar-track { background: transparent; }
+    .modal-card::-webkit-scrollbar-thumb { background: rgba(199,98,54,0.4); border-radius: 10px; }
+    
+    .modal-header { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: rgba(255, 251, 245, 0.98); backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--orange-light); }
+    .modal-label { font: 600 0.75rem 'JetBrains Mono'; color: var(--orange); letter-spacing: 0.15em; text-transform: uppercase; }
+    
+    .close-btn { 
+      width: 45px; height: 45px; border-radius: 50%; 
+      border: 1.5px solid var(--orange);
+      background: #fff; font-size: 1.5rem; display: grid; place-items: center; cursor: pointer; transition: all 0.3s; color: var(--orange);
+    }
+    .close-btn:hover { background: var(--orange); color: #fff; transform: rotate(90deg); }
+    
+    .modal-body { padding: 50px 40px; }
+    .modal-kicker { font: 600 0.8rem 'JetBrains Mono'; color: var(--green); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;}
+    .modal-body h2 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 0.95; margin-bottom: 20px; color: var(--ink); }
+    .modal-intro { font-size: 1.1rem; line-height: 1.8; color: var(--muted); max-width: 65ch; margin-bottom: 40px; }
+    
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .detail-box { 
+      padding: 30px; border-radius: 20px; background: rgba(255,255,255,0.9); 
+      border: 1.5px solid var(--orange-light);
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; 
+    }
+    .detail-box:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(199, 98, 54, 0.1); border-color: var(--orange);}
+    .detail-box h4 { font: 700 0.8rem 'JetBrains Mono'; color: var(--orange); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;}
+    .detail-box p { font-size: 0.95rem; color: var(--ink); line-height: 1.6;}
+
+    @media(max-width: 900px) {
+      nav { padding: 16px 5vw; }
+      .navlinks { gap: 14px; font-size: 0.72rem; }
+      .avail { padding: 7px 11px; }
+      .hero-container, .about-container, .work-grid { grid-template-columns: 1fr; gap: 40px; }
+      .hero-container { padding: 40px; min-height: auto; }
+      .about-container { padding: 40px; }
+      .sticky-card { padding: 40px; min-height: 40vh; }
+      .contact h2 { font-size: clamp(2.4rem, 12vw, 3.5rem); }
+    }
+
+    @media(max-width: 620px) {
+      nav { align-items: flex-start; }
+      .logo { font-size: 1.8rem; }
+      .logo svg { width: 27px; height: 27px; }
+      .navlinks { gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+      .navlinks a:nth-child(2) { display: none; }
+      .avail { display: none; }
+      main { padding: 10vh 4vw 0; }
+      section { margin-top: 55px; padding: 0 2vw; }
+      .hero-container, .about-container { padding: 28px; border-radius: 24px; }
+      .sticky-card { padding: 30px 26px; border-radius: 24px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .modal-header { padding: 16px 20px; }
+      .modal-body { padding: 32px 20px; }
+      .footer-bottom { flex-direction: column; gap: 10px; }
+    }
+
+
+    /* ===== MOBILE PROJECT FIX ===== */
+    @media (max-width: 620px) {
+      html, body { overflow-x: hidden; }
+
+      nav {
+        min-height: 78px;
+        padding: 14px 5vw;
+        gap: 10px;
+      }
+      .logo { font-size: 1.55rem; white-space: nowrap; }
+      .navlinks {
+        gap: 8px;
+        font-size: .68rem;
+        line-height: 1;
+        flex-wrap: nowrap;
+      }
+      .navlinks a { white-space: nowrap; }
+
+      main { padding: 7vh 4vw 0; }
+      section { margin-top: 42px; padding: 0; }
+
+      .hero-container, .about-container {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 26px 22px;
+        border-radius: 24px;
+      }
+
+      .hero h1 {
+        font-size: clamp(3rem, 14vw, 4.4rem);
+        line-height: .92;
+      }
+
+      .work-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        perspective: none;
+      }
+
+      /* GSAP's desktop stack effect was fading the previous project
+         almost completely on phones. Keep every project readable. */
+      .sticky-card {
+        position: relative !important;
+        top: auto !important;
+        margin-bottom: 0 !important;
+        min-height: auto;
+        padding: 30px 24px;
+        border-radius: 24px;
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+        will-change: auto;
+      }
+
+      .sticky-card:hover {
+        transform: none !important;
+      }
+
+      .card-title { font-size: clamp(2.5rem, 13vw, 3.5rem); }
+      .card-desc {
+        font-size: .98rem;
+        line-height: 1.65;
+        margin-bottom: 28px;
+      }
+
+      .contact {
+        width: calc(100% - 8vw);
+        padding: 48px 5vw 22px;
+      }
+
+      .contact-links {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .contact-links a,
+      .contact-email {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  
+
+    /* ===== MOBILE MODAL / TOUCH SCROLL FIX v3 ===== */
+    @media (max-width: 620px) {
+      /* Full-screen modal: one clear scroll container on phones. */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 0;
+        overflow: hidden;
+        background: rgba(226,216,199,0.78);
+        touch-action: none;
+      }
+
+      .modal-card {
+        position: relative;
+        width: 100%;
+        height: 100dvh;
+        max-height: none;
+        min-height: 0;
+        margin: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
+        border-radius: 0;
+        border-width: 0 2px 0 2px;
+        box-shadow: 0 20px 60px rgba(199, 98, 54, 0.14);
+        transform: translateY(24px);
+      }
+
+      .modal-overlay.open .modal-card {
+        transform: translateY(0);
+      }
+
+      .modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        min-height: 76px;
+        padding: 16px 18px;
+        box-sizing: border-box;
+        flex-shrink: 0;
+      }
+
+      .modal-label {
+        font-size: .68rem;
+        letter-spacing: .11em;
+      }
+
+      .close-btn {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+      }
+
+      .modal-body {
+        padding: 38px 22px 56px;
+        min-height: 0;
+      }
+
+      .modal-kicker {
+        font-size: .7rem;
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+
+      .modal-body h2 {
+        font-size: clamp(2.7rem, 13vw, 4rem);
+        line-height: .95;
+        margin-bottom: 24px;
+        overflow-wrap: anywhere;
+      }
+
+      .modal-intro {
+        font-size: 1rem;
+        line-height: 1.7;
+        margin-bottom: 32px;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .detail-box {
+        padding: 25px 20px;
+        border-radius: 18px;
+      }
+
+      .detail-box p {
+        font-size: .95rem;
+        line-height: 1.65;
+      }
+
+      /* Keep the page behind the modal completely inert. */
+      body:has(.modal-overlay.open) {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+      }
+    }
+
+
+    /* ===== MIX: watch-face pieces from the GitHub profile ===== */
+    :root { --oled: #05070a; --ember: #FF7A1A; }
+
+    .hero-container .doodle #dw-hour, .hero-container .doodle #dw-min { transition: none; }
+
+    /* project cards get a little OLED watch screen */
+    .sticky-card { position: sticky; }
+    .card-disc { position: absolute; top: 30px; right: 30px; width: 96px; height: 96px;
+      filter: drop-shadow(0 14px 24px rgba(36,31,25,.28)); transition: transform .6s var(--ease); }
+    .card-meta .live { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; color: var(--orange);
+      border: 1px solid var(--orange-light); border-radius: 100px; padding: 2px 10px; font-size: .7rem; }
+    .card-meta .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: blink 2s infinite; }
+    .work-grid .sticky-card { padding: 52px 48px; }
+    .sticky-card .card-meta, .sticky-card .card-title { padding-right: 104px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .card-link { display: inline-flex; align-items: center; gap: 8px; padding: 15px 24px; border-radius: 100px;
+      border: 1.5px solid var(--orange-light); font: 500 .8rem 'JetBrains Mono'; text-transform: uppercase; color: var(--ink);
+      background: rgba(255,255,255,.7); transition: all .4s var(--ease); }
+    .card-link:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-3px); }
+
+    /* ===== ON MY WRIST: dark band ===== */
+    .wrist-band, .sticky-card, .contact, .hero-container { overflow: clip; }
+    .wrist { max-width: 1200px; margin: 120px auto 0; padding: 0 4vw; }
+    .wrist-band { position: relative; border-radius: 44px; padding: 70px 64px 56px; color: var(--bg);
+      background: radial-gradient(circle at 22% 30%, rgba(255,122,26,.16), transparent 38%), radial-gradient(circle at 90% 100%, rgba(199,98,54,.14), transparent 40%), var(--ink);
+      box-shadow: var(--shadow-lg); }
+    .wrist-band::before { content: ""; position: absolute; width: 560px; height: 560px; right: -260px; top: -300px;
+      border: 1px solid rgba(255,255,255,.07); border-radius: 50%; }
+    .wrist-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 56px; align-items: center; position: relative; z-index: 1; }
+    .live-watch { width: 100%; max-width: 440px; margin: 0 auto; display: block; filter: drop-shadow(0 40px 60px rgba(0,0,0,.45)); }
+    .wrist-kicker { font: 600 .75rem 'JetBrains Mono'; color: var(--orange2); letter-spacing: .18em; text-transform: uppercase; margin-bottom: 16px; }
+    .wrist h2 { font-size: clamp(3.2rem, 6vw, 5.4rem); line-height: .85; margin-bottom: 22px; letter-spacing: -.02em; }
+    .wrist h2 span { color: var(--ember); }
+    .wrist p { color: rgba(245,239,228,.72); font-size: 1.05rem; line-height: 1.8; margin-bottom: 18px; max-width: 54ch; }
+    .wrist p strong { color: var(--bg); }
+    .wrist-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 28px 0; }
+    .wrist-facts div { border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 16px 18px; background: rgba(255,255,255,.03); }
+    .wrist-facts b { display: block; font: 700 2.3rem 'Caveat'; color: var(--ember); line-height: 1; }
+    .wrist-facts small { font: 500 .68rem 'JetBrains Mono'; color: rgba(245,239,228,.6); letter-spacing: .08em; text-transform: uppercase; }
+    .wrist .card-link { color: var(--bg); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.2); }
+    .wrist .card-link:hover { color: #fff; background: var(--ember); border-color: var(--ember); }
+    .wrist-shots { margin-top: 50px; position: relative; z-index: 1; }
+    .wrist-shots img { width: 100%; display: block; }
+    .wrist-shots figcaption { font: 500 .72rem 'JetBrains Mono'; color: rgba(245,239,228,.5); text-align: center; margin-top: 14px; letter-spacing: .04em; }
+
+    .profile-award { margin-top: 18px; display: flex; gap: 12px; align-items: center; font: 500 .8rem 'JetBrains Mono'; color: var(--ink); }
+    .profile-award b { font: 700 2.2rem 'Caveat'; color: var(--orange); line-height: 1; }
+
+    a.contact-email { transition: transform .3s var(--ease), background .3s, border-color .3s; }
+
+    @media (max-width: 900px) {
+      .wrist-band { padding: 46px 30px 40px; border-radius: 32px; }
+      .wrist-grid { grid-template-columns: 1fr; gap: 36px; }
+      .live-watch { max-width: 340px; }
+    }
+    @media (max-width: 620px) {
+      .wrist { margin-top: 42px; padding: 0; }
+      .wrist-band { padding: 36px 20px 30px; border-radius: 24px; }
+      .wrist-facts { gap: 8px; }
+      .wrist-facts div { padding: 12px; }
+      .wrist-facts b { font-size: 1.9rem; }
+      .card-disc { width: 84px; height: 84px; top: 22px; right: 20px; }
+      .work-grid .sticky-card { padding: 30px 24px; }
+      .sticky-card .card-meta { padding-right: 96px; min-height: 40px; }
+      .sticky-card .card-title { padding-right: 0; }
+      .card-actions .card-btn, .card-actions .card-link { padding: 13px 18px; }
+    }
+
+    /* the underline should hug the word "natural." */
+    .reveal-text span.accent { display: inline-block; }
+
+    /* ===== 3D LAYER ===== */
+    .watch-stage { position: relative; }
+    .watch-stage .live-watch { transition: opacity .8s ease; }
+    #watch3d { position: absolute; inset: -6% -10%; width: 120%; height: 112%; opacity: 0; transition: opacity 1s ease;
+      cursor: grab; touch-action: pan-y; }
+    #watch3d:active { cursor: grabbing; }
+    .watch-stage.is-3d .live-watch { opacity: 0; }
+    .watch-stage.is-3d #watch3d { opacity: 1; }
+    .drag-hint { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font: 500 .68rem 'JetBrains Mono';
+      color: rgba(245,239,228,.45); letter-spacing: .12em; text-transform: uppercase; opacity: 0; transition: opacity .8s ease .6s; pointer-events: none; white-space: nowrap; }
+    .watch-stage.is-3d .drag-hint { opacity: 1; }
+
+    .fireflies { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hero-container > div:not(.orb) { position: relative; z-index: 1; }
+
+    /* project watch screens spin in 3D */
+    .sticky-card .card-disc { transform: translateZ(40px); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+    .sticky-card:hover .card-disc { transform: translateZ(60px) rotateY(360deg) scale(1.06); }
+    @media (max-width: 620px) { .sticky-card .card-disc, .sticky-card:hover .card-disc { transform: none; } }
+</style>
+</head>
+<body>
+
+  <div id="mouse-glow"></div>
+
+  <nav id="navbar">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#c1592e" stroke-width="2.5"/><path d="M20 10 L20 20 L27 24" fill="none" stroke="#c1592e" stroke-width="2.5" stroke-linecap="round"/></svg>
+      aditya.arya
+    </a>
+    <div class="navlinks">
+      <a href="#about">about</a>
+      <a href="#work">work</a>
+      <a href="#connect">contact</a>
+      <button class="nav-more" id="openInfo" aria-label="More about Aditya">info ↗</button>
+      <span class="avail">open to work</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <header class="hero-container glass gs-reveal">
+      <canvas class="fireflies" id="fireflies" aria-hidden="true"></canvas>
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div>
+        <div class="eyebrow"><div class="reveal-text"><span class="hero-text">B.Tech CSE · DSATM · learning by shipping</span></div></div>
+        <h1>
+          <div class="reveal-text"><span class="hero-text">Building software</span></div>
+          <div class="reveal-text"><span class="hero-text">that feels </span></div>
+          <div class="reveal-text"><span class="accent hero-text">natural.
+            <svg class="hero-svg" viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M2 10 Q50 2 100 9 T198 8" fill="none" stroke="#e2955f" stroke-width="5" stroke-dasharray="220" stroke-dashoffset="220"/></svg>
+          </span></div>
+        </h1>
+        <div class="reveal-text"><span class="hero-text"><p class="sub">I'm Aditya Arya — a B.Tech CSE student at DSATM, Bengaluru. I build for the wrist and the web: games and tools for Wear OS, Android apps in Kotlin, and web apps in React that are live right now.</p></span></div>
+        
+        <div class="skillrow gs-fade">
+          <span>Kotlin</span><span>Jetpack Compose</span><span>Wear OS</span><span>Firebase</span><span>React</span><span>TypeScript</span><span>Spring Boot</span><span>C++</span>
+        </div>
+      </div>
+      <div class="doodle-wrap gs-fade">
+        <svg class="doodle" id="hero-doodle" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <path class="thin accent-green draw-path" d="M18 260 C 6 225, 24 200, 44 192"/><path class="thin accent-green draw-path" d="M26 260 C 40 220, 22 195, 10 182"/><path class="thin accent-green draw-path" d="M34 260 C 46 236, 64 218, 82 212"/>
+          <path class="draw-path" d="M20 258 Q150 272 282 258"/>
+          <rect class="fill-paper draw-path" x="98" y="66" width="72" height="146" rx="11"/>
+          <line class="draw-path" x1="113" y1="86" x2="155" y2="86"/><rect class="draw-path" x="113" y="102" width="42" height="58" rx="4"/><line class="draw-path" x1="124" y1="178" x2="144" y2="178"/><path class="thin draw-path" d="M155 118 l10 8 -10 8" />
+          <circle class="fill-paper draw-path" cx="222" cy="118" r="31"/><rect class="draw-path" x="211" y="83" width="22" height="13" rx="3"/><rect class="draw-path" x="211" y="139" width="22" height="13" rx="3"/><line id="dw-hour" class="accent-green draw-path" x1="222" y1="118" x2="222" y2="104"/><line id="dw-min" class="accent-green draw-path" x1="222" y1="118" x2="222" y2="97"/><circle cx="222" cy="118" r="2.2" class="fill-ink"/>
+          <circle class="fill-ink" cx="80" cy="58" r="8"/><path class="draw-path" d="M88 56 L98 60 L88 63"/><path class="thin draw-path" d="M74 66 L70 74 M86 66 L90 74"/>
+          <path class="fill-ink" d="M250 250 q-4 -18 10 -22 q4 -8 14 -6 q10 -8 18 2 q10 0 8 12 q6 4 2 12 q2 8 -6 10 l-2 8 -6 0 0 -6 -8 0 0 6 -6 0 -1 -8 q-14 -1 -23 -8 z"/>
+          <circle class="fill-ink" cx="140" cy="228" r="13"/><path class="draw-path" d="M140 241 L140 264 M140 249 L118 259 M140 249 L162 244 M140 264 L127 280 M140 264 L153 280"/><path class="thin draw-path" d="M118 259 q-6 4 -4 10"/>
+          <path class="thin accent-green draw-path" d="M280 258 C 288 224, 270 200, 258 190"/><path class="thin accent-green draw-path" d="M272 258 C 262 230, 278 214, 290 206"/>
+        </svg>
+      </div>
+    </header>
+
+    <div class="marquee-container">
+      <div class="marquee-track" id="marquee">
+        <span>ANDROID <i>✦</i> WEAR OS <i>✦</i> 3D ON A WATCH <i>✦</i> WEB <i>✦</i> DSA IN C++ <i>✦</i> HACKATHONS <i>✦</i> BUILD · SHIP · LEARN <i>✦</i></span>
+        <span>ANDROID <i>✦</i> WEAR OS <i>✦</i> 3D ON A WATCH <i>✦</i> WEB <i>✦</i> DSA IN C++ <i>✦</i> HACKATHONS <i>✦</i> BUILD · SHIP · LEARN <i>✦</i></span>
+        <span>ANDROID <i>✦</i> WEAR OS <i>✦</i> 3D ON A WATCH <i>✦</i> WEB <i>✦</i> DSA IN C++ <i>✦</i> HACKATHONS <i>✦</i> BUILD · SHIP · LEARN <i>✦</i></span>
+      </div>
+    </div>
+
+    <!-- ON MY WRIST -->
+    <section class="wrist" id="wrist">
+      <div class="wrist-band gs-scroll">
+        <div class="wrist-grid">
+          <div class="watch-stage" id="watchStage"><svg class="live-watch" viewBox="0 0 460 560" role="img" aria-label="A Galaxy Watch showing the current time"><defs><linearGradient id="lwbz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#555d67"/></linearGradient><radialGradient id="lwsc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#0f141a"/><stop offset="1" stop-color="#000"/></radialGradient><linearGradient id="lwst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2620" stop-opacity="0"/><stop offset=".25" stop-color="#2b2620"/><stop offset=".75" stop-color="#2b2620"/><stop offset="1" stop-color="#2b2620" stop-opacity="0"/></linearGradient><filter id="lwglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g transform="translate(0 50)"><rect x="134" y="-50" width="192" height="560" rx="18" fill="url(#lwst)"/><rect x="114" y="32" width="36" height="42" rx="10" fill="#333a43"/><rect x="114" y="386" width="36" height="42" rx="10" fill="#333a43"/><rect x="310" y="32" width="36" height="42" rx="10" fill="#333a43"/><rect x="310" y="386" width="36" height="42" rx="10" fill="#333a43"/><rect x="420" y="160" width="15" height="36" rx="5" fill="#434b55"/><rect x="420" y="264" width="15" height="36" rx="5" fill="#434b55"/><circle cx="230" cy="230" r="198" fill="url(#lwbz)"/><circle cx="230" cy="230" r="193" fill="#14181d"/><g id="lw-bezel" style="transform-origin:230px 230px"><path d="M230 41L230 41M249.02 49L249.76 42.04M267.84 51.98L269.3 45.13M286.24 56.91L288.4 50.25M304.03 63.73L306.87 57.34M324.5 66.32L324.5 66.32M336.98 82.76L341.09 77.1M351.78 94.75L356.47 89.55M365.25 108.22L370.45 103.53M377.24 123.02L382.9 118.91M393.68 135.5L393.68 135.5M396.27 155.97L402.66 153.13M403.09 173.76L409.75 171.6M408.02 192.16L414.87 190.7M411 210.98L417.96 210.24M419 230L419 230M411 249.02L417.96 249.76M408.02 267.84L414.87 269.3M403.09 286.24L409.75 288.4M396.27 304.03L402.66 306.87M393.68 324.5L393.68 324.5M377.24 336.98L382.9 341.09M365.25 351.78L370.45 356.47M351.78 365.25L356.47 370.45M336.98 377.24L341.09 382.9M324.5 393.68L324.5 393.68M304.03 396.27L306.87 402.66M286.24 403.09L288.4 409.75M267.84 408.02L269.3 414.87M249.02 411L249.76 417.96M230 419L230 419M210.98 411L210.24 417.96M192.16 408.02L190.7 414.87M173.76 403.09L171.6 409.75M155.97 396.27L153.13 402.66M135.5 393.68L135.5 393.68M123.02 377.24L118.91 382.9M108.22 365.25L103.53 370.45M94.75 351.78L89.55 356.47M82.76 336.98L77.1 341.09M66.32 324.5L66.32 324.5M63.73 304.03L57.34 306.87M56.91 286.24L50.25 288.4M51.98 267.84L45.13 269.3M49 249.02L42.04 249.76M41 230L41 230M49 210.98L42.04 210.24M51.98 192.16L45.13 190.7M56.91 173.76L50.25 171.6M63.73 155.97L57.34 153.13M66.32 135.5L66.32 135.5M82.76 123.02L77.1 118.91M94.75 108.22L89.55 103.53M108.22 94.75L103.53 89.55M123.02 82.76L118.91 77.1M135.5 66.32L135.5 66.32M155.97 63.73L153.13 57.34M173.76 56.91L171.6 50.25M192.16 51.98L190.7 45.13M210.98 49L210.24 42.04" stroke="#7d8590" stroke-width="2.2" stroke-linecap="round"/><path d="M316.97 79.46C318.9 80.57 321 80.04 322.05 78.23C323.06 76.47 322.57 74.5 320.91 73.54C320.18 73.12 319.35 73.02 318.77 73.22L318.72 73.19L320.39 70.92L324.32 73.19L325.11 71.81L319.82 68.76L316.63 73.2L317.98 74.29C318.48 74.13 319.19 74.24 319.74 74.56C320.74 75.14 321.03 76.3 320.43 77.34C319.84 78.37 318.72 78.69 317.74 78.13C316.91 77.65 316.54 76.74 316.92 75.96L315.33 75.05C314.51 76.58 315.19 78.43 316.97 79.46Z" fill="#a2abb5"/><path d="M388.28 135.08 387.18 133.3 384.56 132.19 383.03 133.13 385.83 134.3 385.86 134.36 378.31 139.01 379.29 140.6ZM382.08 145.74C383.32 147.98 385.77 148.32 388.77 146.66C391.75 145.01 392.79 142.72 391.55 140.49C390.31 138.25 387.83 137.91 384.84 139.57C381.84 141.23 380.83 143.5 382.08 145.74ZM383.46 144.97C382.79 143.76 383.63 142.42 385.76 141.24C387.89 140.06 389.5 140.05 390.17 141.26C390.84 142.46 389.98 143.81 387.85 144.99C385.72 146.18 384.13 146.17 383.46 144.97Z" fill="#a2abb5"/><path d="M414.54 227.17 414.48 225.08 412.77 222.81 410.97 222.86 412.8 225.27 412.81 225.34 403.94 225.58 403.99 227.45ZM403.83 233.11C403.79 235.34 405.28 236.92 407.37 236.96C409.39 236.99 410.88 235.6 410.92 233.69C410.93 232.84 410.61 232.07 410.16 231.67L410.16 231.61L412.96 231.96L412.88 236.5L414.46 236.53L414.57 230.42L409.14 229.78L408.84 231.49C409.22 231.85 409.47 232.52 409.46 233.16C409.44 234.32 408.56 235.14 407.36 235.11C406.17 235.09 405.35 234.27 405.37 233.14C405.38 232.18 406 231.42 406.86 231.37L406.9 229.54C405.15 229.56 403.87 231.05 403.83 233.11Z" fill="#a2abb5"/><path d="M384.72 309.69 381.29 316.03 382.68 316.78 384.86 312.74 384.93 312.78 385.7 315.28C386.47 318.04 387.05 318.97 388.07 319.53C389.62 320.37 391.44 319.73 392.45 317.86C393.45 316.03 393 314.11 391.25 313.16L390.39 314.74C391.34 315.26 391.61 316.18 391.1 317.11C390.63 317.99 389.73 318.36 388.86 317.88C388.07 317.46 387.78 316.67 387.34 315.27L385.92 310.33ZM378.26 320.81C376.92 323 377.83 325.3 380.75 327.09C383.66 328.87 386.16 328.64 387.49 326.47C388.83 324.29 387.9 321.96 384.99 320.18C382.07 318.39 379.6 318.63 378.26 320.81ZM379.61 321.64C380.33 320.46 381.92 320.53 383.99 321.8C386.07 323.07 386.87 324.47 386.15 325.64C385.43 326.82 383.83 326.74 381.75 325.47C379.67 324.19 378.89 322.81 379.61 321.64Z" fill="#a2abb5"/><path d="M323.96 376.49 317.81 380.26 318.63 381.61 322.55 379.21 322.59 379.27 322.01 381.83C321.29 384.6 321.32 385.69 321.93 386.69C322.85 388.19 324.75 388.55 326.55 387.44C328.33 386.35 328.91 384.47 327.87 382.77L326.33 383.71C326.9 384.63 326.67 385.56 325.76 386.12C324.91 386.64 323.95 386.5 323.43 385.66C322.97 384.9 323.11 384.07 323.43 382.64L324.67 377.65ZM312.95 382.8C310.99 383.86 310.35 385.93 311.35 387.77C312.31 389.55 314.26 390.16 315.94 389.25C316.68 388.84 317.2 388.18 317.32 387.59L317.37 387.56L318.45 390.17L314.46 392.34L315.21 393.73L320.58 390.81L318.47 385.78L316.83 386.35C316.7 386.86 316.24 387.41 315.68 387.72C314.66 388.27 313.52 387.91 312.94 386.85C312.38 385.81 312.69 384.69 313.68 384.15C314.52 383.69 315.49 383.85 315.96 384.58L317.57 383.7C316.69 382.2 314.76 381.81 312.95 382.8Z" fill="#a2abb5"/><path d="M234.78 403.79C232.53 403.85 230.93 405.19 230.98 406.96C231.02 408.28 231.86 409.21 233.33 409.38L233.34 409.46C232.2 409.75 231.46 410.61 231.5 411.8C231.54 413.4 232.94 414.68 235.04 414.62C237.09 414.57 238.64 413.3 238.63 411.54L236.81 411.59C236.81 412.48 235.99 413.05 235.02 413.08C234.02 413.11 233.36 412.53 233.33 411.64C233.31 410.71 234.05 410.07 235.14 410.04L236.08 410.02L236.04 408.56L235.1 408.59C233.77 408.62 232.96 407.97 232.93 407.01C232.9 406.07 233.69 405.41 234.83 405.38C235.89 405.35 236.74 405.88 236.81 406.74L238.71 406.69C238.62 404.91 237 403.73 234.78 403.79ZM225.39 403.8C222.83 403.73 221.29 405.67 221.2 409.1C221.11 412.51 222.55 414.56 225.1 414.63C227.66 414.69 229.21 412.73 229.3 409.31C229.39 405.89 227.95 403.87 225.39 403.8ZM225.35 405.38C226.73 405.42 227.46 406.83 227.4 409.26C227.33 411.7 226.52 413.08 225.14 413.05C223.77 413.01 223.04 411.59 223.1 409.15C223.16 406.71 223.97 405.35 225.35 405.38Z" fill="#a2abb5"/><path d="M147.05 382.79C145.07 381.72 143.02 382.07 142.17 383.63C141.54 384.79 141.8 386.02 143 386.9L142.96 386.98C141.83 386.66 140.76 387.03 140.19 388.08C139.43 389.48 140 391.29 141.85 392.3C143.65 393.27 145.63 392.95 146.49 391.43L144.9 390.56C144.44 391.33 143.46 391.41 142.6 390.95C141.73 390.47 141.44 389.64 141.86 388.86C142.31 388.04 143.27 387.86 144.23 388.39L145.05 388.83L145.75 387.55L144.93 387.1C143.75 386.46 143.37 385.5 143.83 384.65C144.28 383.82 145.3 383.65 146.29 384.19C147.23 384.7 147.7 385.58 147.33 386.36L149 387.27C149.81 385.68 149 383.85 147.05 382.79ZM139.07 378.18C137.17 377.02 135.05 377.5 133.96 379.28C132.9 381 133.34 382.99 134.97 383.99C135.7 384.44 136.52 384.55 137.1 384.37L137.15 384.4L135.42 386.63L131.56 384.26L130.73 385.61L135.94 388.8L139.24 384.45L137.93 383.32C137.42 383.47 136.72 383.34 136.17 383.01C135.18 382.4 134.92 381.23 135.55 380.2C136.17 379.19 137.3 378.9 138.26 379.49C139.08 379.99 139.43 380.91 139.03 381.68L140.59 382.64C141.46 381.13 140.82 379.26 139.07 378.18Z" fill="#a2abb5"/><path d="M82.22 325.6 79.59 321.33 81.26 320.3 80.31 318.76 78.64 319.78 77.93 318.62 76.6 319.44 77.32 320.6 71.33 324.28 72.56 326.28 80.94 326.39ZM78.25 322.11 79.88 324.77 79.81 324.82 74.13 324.74 74.09 324.67ZM77.08 312.71C75.86 310.46 73.41 310.1 70.39 311.73C67.39 313.35 66.34 315.63 67.55 317.87C68.77 320.12 71.24 320.48 74.25 318.86C77.26 317.23 78.3 314.97 77.08 312.71ZM75.68 313.47C76.34 314.69 75.49 316.02 73.34 317.18C71.2 318.34 69.6 318.33 68.94 317.12C68.29 315.91 69.15 314.56 71.3 313.4C73.44 312.24 75.03 312.26 75.68 313.47Z" fill="#a2abb5"/><path d="M54.21 238.68 54.07 233.66 56.03 233.61 55.99 231.8 54.03 231.85 53.99 230.49 52.43 230.53 52.47 231.89 45.44 232.08 45.5 234.42 52.7 238.72ZM52.52 233.67 52.6 236.79 52.51 236.79 47.64 233.88 47.64 233.8ZM56.21 225.13C56.27 222.9 54.8 221.31 52.71 221.25C50.69 221.19 49.18 222.57 49.13 224.48C49.11 225.33 49.42 226.1 49.87 226.51L49.87 226.57L47.07 226.18L47.2 221.65L45.61 221.6L45.44 227.71L50.86 228.41L51.19 226.7C50.81 226.34 50.56 225.66 50.58 225.02C50.61 223.87 51.5 223.05 52.7 223.09C53.89 223.12 54.71 223.95 54.67 225.08C54.65 226.04 54.02 226.8 53.16 226.83L53.11 228.67C54.85 228.67 56.15 227.19 56.21 225.13Z" fill="#a2abb5"/><path d="M77.13 147.2C78.18 145.24 77.59 143.15 75.76 142.16C73.98 141.19 72.01 141.74 71.1 143.42C70.7 144.17 70.63 145 70.84 145.57L70.82 145.62L68.49 144.02L70.66 140.02L69.26 139.27L66.35 144.64L70.87 147.71L71.93 146.34C71.76 145.84 71.85 145.13 72.15 144.56C72.7 143.55 73.86 143.22 74.92 143.8C75.96 144.36 76.31 145.47 75.77 146.47C75.32 147.31 74.42 147.71 73.63 147.34L72.76 148.96C74.32 149.74 76.14 149.01 77.13 147.2ZM81.77 139.15C83.1 136.97 82.19 134.66 79.27 132.87C76.36 131.09 73.86 131.32 72.53 133.49C71.19 135.67 72.12 138 75.03 139.79C77.96 141.58 80.43 141.34 81.77 139.15ZM80.41 138.32C79.69 139.51 78.11 139.43 76.03 138.16C73.95 136.89 73.15 135.49 73.88 134.32C74.59 133.15 76.19 133.22 78.27 134.5C80.35 135.77 81.13 137.15 80.41 138.32Z" fill="#a2abb5"/><path d="M139.2 81.74C141.09 80.58 141.63 78.47 140.54 76.69C139.48 74.96 137.51 74.45 135.88 75.45C135.15 75.9 134.67 76.58 134.58 77.18L134.53 77.21L133.32 74.66L137.19 72.29L136.36 70.94L131.15 74.13L133.53 79.05L135.14 78.39C135.23 77.87 135.67 77.3 136.21 76.96C137.2 76.36 138.36 76.66 138.99 77.69C139.61 78.7 139.36 79.84 138.4 80.43C137.58 80.93 136.6 80.82 136.1 80.11L134.54 81.07C135.49 82.53 137.44 82.81 139.2 81.74ZM147.09 77.18C149.04 76.12 149.69 74.05 148.69 72.21C147.73 70.43 145.78 69.82 144.1 70.73C143.36 71.14 142.84 71.8 142.71 72.39L142.66 72.42L141.59 69.81L145.58 67.64L144.83 66.25L139.46 69.16L141.57 74.2L143.21 73.63C143.33 73.12 143.79 72.57 144.36 72.26C145.37 71.71 146.52 72.07 147.09 73.13C147.66 74.17 147.35 75.29 146.36 75.83C145.52 76.29 144.54 76.13 144.08 75.4L142.47 76.28C143.35 77.78 145.28 78.17 147.09 77.18Z" fill="#a2abb5"/><path d="M222 44L238 44L230 58Z" fill="#FF7A1A"/></g><circle cx="230" cy="230" r="157" fill="#0a0c0f" stroke="#262c33" stroke-width="2"/><circle cx="230" cy="230" r="152" fill="url(#lwsc)"/><path d="M230 89L230 82M245.16 85.79L245.47 82.81M260.15 88.17L260.77 85.23M274.81 92.1L275.73 89.24M288.98 97.54L290.2 94.8M300.5 107.89L304 101.83M315.23 112.69L316.99 110.27M327.02 122.24L329.03 120.01M337.76 132.98L339.99 130.97M347.31 144.77L349.73 143.01M352.11 159.5L358.17 156M362.46 171.02L365.2 169.8M367.9 185.19L370.76 184.27M371.83 199.85L374.77 199.23M374.21 214.84L377.19 214.53M371 230L378 230M374.21 245.16L377.19 245.47M371.83 260.15L374.77 260.77M367.9 274.81L370.76 275.73M362.46 288.98L365.2 290.2M352.11 300.5L358.17 304M347.31 315.23L349.73 316.99M337.76 327.02L339.99 329.03M327.02 337.76L329.03 339.99M315.23 347.31L316.99 349.73M300.5 352.11L304 358.17M288.98 362.46L290.2 365.2M274.81 367.9L275.73 370.76M260.15 371.83L260.77 374.77M245.16 374.21L245.47 377.19M230 371L230 378M214.84 374.21L214.53 377.19M199.85 371.83L199.23 374.77M185.19 367.9L184.27 370.76M171.02 362.46L169.8 365.2M159.5 352.11L156 358.17M144.77 347.31L143.01 349.73M132.98 337.76L130.97 339.99M122.24 327.02L120.01 329.03M112.69 315.23L110.27 316.99M107.89 300.5L101.83 304M97.54 288.98L94.8 290.2M92.1 274.81L89.24 275.73M88.17 260.15L85.23 260.77M85.79 245.16L82.81 245.47M89 230L82 230M85.79 214.84L82.81 214.53M88.17 199.85L85.23 199.23M92.1 185.19L89.24 184.27M97.54 171.02L94.8 169.8M107.89 159.5L101.83 156M112.69 144.77L110.27 143.01M122.24 132.98L120.01 130.97M132.98 122.24L130.97 120.01M144.77 112.69L143.01 110.27M159.5 107.89L156 101.83M171.02 97.54L169.8 94.8M185.19 92.1L184.27 89.24M199.85 88.17L199.23 85.23M214.84 85.79L214.53 82.81" stroke="#3a4048" stroke-width="1.6" stroke-linecap="round"/><g id="lw-sec" style="transform-origin:230px 230px"><circle cx="230" cy="89" r="4.5" fill="#FF7A1A" filter="url(#lwglow)"/></g><path d="M139.52 143.65 140.75 142.45 138.38 138.3C138.06 137.74 137.68 137.2 137.28 136.63C137.87 137.05 138.42 137.44 138.94 137.75L143.04 140.2L144.27 139L140.03 131.44L138.87 132.57L141.22 136.51C141.62 137.17 142.11 137.88 142.58 138.57C141.9 138.09 141.19 137.59 140.53 137.18L136.61 134.79L135.47 135.91L137.78 139.88C138.17 140.55 138.67 141.28 139.15 141.98C138.46 141.48 137.75 140.97 137.1 140.55L133.2 138.13L132.05 139.26ZM147.96 135.63 152.18 132.16 151.37 131.18 148.32 133.7 146.83 131.89 149.65 129.58 148.86 128.62 146.04 130.93 144.61 129.19 147.65 126.69 146.85 125.71 142.65 129.16ZM154.15 130.53 155.49 129.59 154.86 127.5 157.41 125.7 159.19 126.98 160.53 126.03 153.27 120.91 151.72 122.01ZM154.49 126.28 154.16 125.21C153.92 124.46 153.59 123.55 153.16 122.43C154.07 123.19 154.82 123.8 155.47 124.29L156.38 124.95ZM162.81 124.53 164.1 123.76 162.53 121.12 163.87 120.32 166.85 122.12 168.3 121.26 165.04 119.33C165.68 118.49 165.7 117.5 165.12 116.53C164.3 115.16 162.87 114.75 161.21 115.74L158.53 117.34ZM161.89 120.06 160.46 117.65 161.66 116.94C162.64 116.35 163.34 116.55 163.8 117.32C164.26 118.08 164.07 118.76 163.1 119.33ZM177.98 116.46C179.98 115.56 180.83 113.43 179.72 110.97C178.61 108.5 176.45 107.73 174.45 108.62C172.45 109.53 171.6 111.66 172.71 114.13C173.82 116.58 175.98 117.36 177.98 116.46ZM177.43 115.23C176.18 115.8 174.87 115.24 174.09 113.51C173.3 111.76 173.76 110.41 175.01 109.85C176.24 109.29 177.55 109.84 178.34 111.59C179.12 113.33 178.67 114.68 177.43 115.23ZM187.04 112.75C188.92 112.07 189.68 110.73 189.19 109.35C188.69 107.97 187.33 107.78 186.06 107.92L185.26 107.99C184.56 108.06 183.76 108.05 183.52 107.39C183.31 106.79 183.69 106.16 184.58 105.84C185.43 105.54 186.14 105.72 186.45 106.37L187.82 105.88C187.31 104.57 185.85 104.03 184.17 104.63C182.52 105.23 181.63 106.6 182.13 107.99C182.53 109.1 183.54 109.48 184.98 109.35L185.96 109.26C186.89 109.18 187.55 109.23 187.77 109.84C188.01 110.52 187.53 111.21 186.6 111.55C185.71 111.87 184.86 111.72 184.5 110.91L183.11 111.41C183.73 112.94 185.21 113.41 187.04 112.75ZM201.83 105.06C202.32 104.95 202.63 104.49 202.52 103.99C202.41 103.5 201.94 103.2 201.45 103.31C200.95 103.42 200.65 103.88 200.76 104.38C200.87 104.87 201.34 105.17 201.83 105.06ZM215.03 105.81 216.66 105.68 217.18 103.55 220.29 103.3 221.17 105.3 222.81 105.17 219.15 97.08 217.25 97.23ZM217.47 102.32 217.74 101.23C217.91 100.46 218.08 99.51 218.28 98.32C218.68 99.45 219.02 100.35 219.33 101.09L219.78 102.13ZM225.54 105 227.07 105 227.06 100.85C227.06 100.38 227.01 99.5 226.95 98.47C227.52 99.56 227.83 100.15 228.27 100.85L230.89 105L232.59 105L232.58 96.63L231.06 96.63L231.06 101.02C231.06 101.53 231.1 102.38 231.15 103.19C230.79 102.35 230.42 101.72 230.12 101.24L227.23 96.64L225.53 96.64ZM238.7 105.3C241.25 105.5 242.87 104.05 243.08 101.44C243.28 98.85 241.91 97.16 239.43 96.96L236.55 96.73L235.88 105.07ZM237.48 103.9 237.94 98.14 239.24 98.25C240.94 98.38 241.76 99.41 241.6 101.32C241.45 103.25 240.48 104.14 238.74 104ZM245.76 105.94 247.24 106.18 247.72 103.14 249.26 103.38 250.41 106.67 252.07 106.93 250.79 103.37C251.83 103.13 252.47 102.39 252.65 101.27C252.9 99.69 252.05 98.46 250.15 98.16L247.06 97.68ZM247.91 101.92 248.35 99.15 249.73 99.37C250.86 99.55 251.27 100.15 251.13 101.03C251 101.91 250.42 102.31 249.31 102.13ZM258.22 108.34C260.35 108.85 262.32 107.68 262.95 105.06C263.57 102.42 262.34 100.49 260.21 99.98C258.08 99.47 256.1 100.64 255.47 103.27C254.85 105.9 256.08 107.83 258.22 108.34ZM258.53 107.03C257.2 106.72 256.5 105.47 256.94 103.62C257.38 101.76 258.57 100.97 259.9 101.29C261.22 101.6 261.92 102.84 261.48 104.71C261.03 106.56 259.85 107.35 258.53 107.03ZM268.76 102.39 267.32 101.95 264.89 109.96 266.32 110.39ZM272.14 112.31C274.53 113.19 276.49 112.23 277.39 109.78C278.29 107.34 277.43 105.35 275.09 104.48L272.39 103.48L269.49 111.33ZM271.34 110.63 273.34 105.22 274.56 105.67C276.17 106.26 276.67 107.47 276.01 109.27C275.34 111.08 274.17 111.68 272.52 111.07ZM289.22 116.44C289.67 116.68 290.2 116.52 290.44 116.07C290.68 115.62 290.51 115.09 290.06 114.86C289.61 114.62 289.08 114.78 288.85 115.23C288.61 115.67 288.78 116.2 289.22 116.44ZM300.68 126.82 302.06 127.83 305.78 124.83C306.28 124.42 306.75 123.96 307.25 123.47C306.92 124.12 306.63 124.73 306.4 125.29L304.65 129.73L306.03 130.75L312.81 125.35L311.51 124.39L308 127.34C307.41 127.84 306.78 128.44 306.19 129.02C306.55 128.27 306.93 127.49 307.22 126.77L308.95 122.51L307.67 121.57L304.12 124.49C303.52 124.99 302.88 125.59 302.27 126.17C302.65 125.42 303.04 124.64 303.35 123.92L305.11 119.69L303.81 118.74ZM309.95 133.85 314.05 137.46 314.89 136.51 311.91 133.89 313.46 132.14 316.19 134.55 317.02 133.61 314.28 131.2 315.77 129.51 318.73 132.11 319.56 131.16 315.48 127.57ZM316.36 139.55 318.73 141.95C320.08 143.32 321.43 143.3 322.36 142.38C323.26 141.5 323.15 140.34 322.56 139.67L322.62 139.62C323.33 140.06 324.19 140.12 324.92 139.4C325.8 138.53 325.84 137.24 324.57 135.96L322.32 133.68ZM318.31 139.74 320.06 138.01 321.25 139.21C321.9 139.88 321.9 140.7 321.37 141.22C320.9 141.69 320.23 141.7 319.46 140.91ZM320.83 137.25 322.48 135.62 323.57 136.72C324.2 137.36 324.19 138.02 323.73 138.47C323.2 138.99 322.45 138.89 321.89 138.32Z" fill="#8B949E"/><text id="lw-time" x="230" y="228" text-anchor="middle" fill="#F5F7FA" style="font:600 70px Inter,sans-serif;letter-spacing:-1px">21:47</text><text id="lw-date" x="230" y="254" text-anchor="middle" fill="#8B949E" style="font:600 12px Inter,sans-serif;letter-spacing:3px">BENGALURU</text><circle cx="166" cy="310" r="26" fill="none" stroke="#1d242c" stroke-width="4"/><circle class="lw-ring" data-frac="0.75" cx="166" cy="310" r="26" fill="none" stroke="#FF7A1A" stroke-width="4" stroke-linecap="round" transform="rotate(-90 166 310)" stroke-dasharray="0 163.36" data-circ="163.36"/><text class="lw-num" data-val="6" x="166" y="316" text-anchor="middle" fill="#F5F7FA" style="font:600 17px Inter,sans-serif">6</text><text x="166" y="352" text-anchor="middle" fill="#8B949E" style="font:600 8.5px Inter,sans-serif;letter-spacing:1.4px">APPS</text><circle cx="230" cy="310" r="26" fill="none" stroke="#1d242c" stroke-width="4"/><circle class="lw-ring" data-frac="0.5" cx="230" cy="310" r="26" fill="none" stroke="#FF7A1A" stroke-width="4" stroke-linecap="round" transform="rotate(-90 230 310)" stroke-dasharray="0 163.36" data-circ="163.36"/><text class="lw-num" data-val="3" x="230" y="316" text-anchor="middle" fill="#F5F7FA" style="font:600 17px Inter,sans-serif">3</text><text x="230" y="352" text-anchor="middle" fill="#8B949E" style="font:600 8.5px Inter,sans-serif;letter-spacing:1.4px">LIVE</text><circle cx="294" cy="310" r="26" fill="none" stroke="#1d242c" stroke-width="4"/><circle class="lw-ring" data-frac="1.0" cx="294" cy="310" r="26" fill="none" stroke="#FF7A1A" stroke-width="4" stroke-linecap="round" transform="rotate(-90 294 310)" stroke-dasharray="0 163.36" data-circ="163.36"/><text class="lw-num" data-val="10" x="294" y="316" text-anchor="middle" fill="#F5F7FA" style="font:600 17px Inter,sans-serif">10</text><text x="294" y="352" text-anchor="middle" fill="#8B949E" style="font:600 8.5px Inter,sans-serif;letter-spacing:1.4px">GAMES</text><path d="M110 158A146 146 0 0 1 292 94" stroke="#fff" stroke-opacity=".05" stroke-width="22" fill="none" stroke-linecap="round"/></g></svg><canvas id="watch3d" aria-label="3D Galaxy Watch you can drag to spin"></canvas><div class="drag-hint">drag to spin · scroll to dive in</div></div>
+          <div>
+            <div class="wrist-kicker">On my wrist · featured build</div>
+            <h2>Night Village<span>.</span></h2>
+            <p>A first-person zombie horror game that runs on my <strong>Galaxy Watch</strong>. There is no game engine: the whole 3D village is drawn by <strong>my own renderer in Kotlin</strong>, with torchlight that follows your aim, flickering street lamps and fog.</p>
+            <p>You turn the bezel to look around, tap to shoot, and the watch beats like a heart when a zombie gets close.</p>
+            <div class="wrist-facts">
+              <div><b>0</b><small>game engines</small></div>
+              <div><b>6</b><small>zones + a boss</small></div>
+              <div><b>360°</b><small>bezel aiming</small></div>
+            </div>
+            <div class="card-actions">
+              <a class="card-link" href="https://github.com/aryaaditya067-lab/FidgetOrb" target="_blank" rel="noopener noreferrer">See the code ↗</a>
+            </div>
+          </div>
+        </div>
+        <figure class="wrist-shots">
+          <img src="night-village.png" alt="Night Village on the watch: zombies on the main street, the Butcher boss at the church, crawlers in the graveyard" loading="lazy">
+          <figcaption>Main street · the Butcher at the church · crawlers in the graveyard</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="sec-head gs-scroll"><h2>About me</h2></div>
+      <div class="about-container glass gs-scroll">
+        <div class="about-copy">
+          <div class="about-kicker">B.TECH CSE · DSATM · BENGALURU</div>
+          <h3>I'm Aditya.</h3>
+          <p>I'm a <strong>B.Tech Computer Science student</strong> at <strong>DSATM (Dayananda Sagar Academy of Technology and Management)</strong> in Bengaluru, now in my 3rd semester. I like building software that feels simple to use but has interesting engineering underneath.</p>
+          <p>My strongest area is <strong>Android + Wear OS</strong> with Kotlin, Jetpack Compose and Firebase. I also build for the web with <strong>React, TypeScript and Spring Boot</strong>, and three of those apps are live.</p>
+          <p>Right now I'm learning <strong>DSA in C++</strong> for internships. I learn best by shipping: hackathons, side projects, and apps I actually use on my own wrist.</p>
+        </div>
+        <div>
+          <div class="profile-card glass">
+            <div class="profile-number">03</div>
+            <div class="profile-label">CURRENT SEMESTER</div>
+            <div class="profile-big">B.Tech<br><em>CSE</em></div>
+            <div class="profile-line"></div>
+            <p>DSATM<br>Bengaluru, Karnataka</p>
+            <div class="profile-line"></div>
+            <div class="profile-award"><b>1st</b><span>place at IDT<br>with DrainSafe</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work">
+      <div class="sec-head gs-scroll"><h2>Things I'm building</h2></div>
+      <div class="work-grid">
+        <article class="sticky-card gs-scroll project-pair-1" style="top: 15vh;">
+          <svg class="card-disc" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="bzd0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b636d"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#4a525c"/></linearGradient><radialGradient id="scd0" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#11161d"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#bzd0)"/><circle cx="100" cy="100" r="95" fill="#14181d"/><path d="M100 13L100 7M109.41 10.49L109.72 7.51M118.71 11.97L119.34 9.03M127.81 14.4L128.74 11.55M136.61 17.78L137.83 15.04M143.5 24.66L146.5 19.46M152.9 27.19L154.66 24.76M160.22 33.12L162.23 30.89M166.88 39.78L169.11 37.77M172.81 47.1L175.24 45.34M175.34 56.5L180.54 53.5M182.22 63.39L184.96 62.17M185.6 72.19L188.45 71.26M188.03 81.29L190.97 80.66M189.51 90.59L192.49 90.28M187 100L193 100M189.51 109.41L192.49 109.72M188.03 118.71L190.97 119.34M185.6 127.81L188.45 128.74M182.22 136.61L184.96 137.83M175.34 143.5L180.54 146.5M172.81 152.9L175.24 154.66M166.88 160.22L169.11 162.23M160.22 166.88L162.23 169.11M152.9 172.81L154.66 175.24M143.5 175.34L146.5 180.54M136.61 182.22L137.83 184.96M127.81 185.6L128.74 188.45M118.71 188.03L119.34 190.97M109.41 189.51L109.72 192.49M100 187L100 193M90.59 189.51L90.28 192.49M81.29 188.03L80.66 190.97M72.19 185.6L71.26 188.45M63.39 182.22L62.17 184.96M56.5 175.34L53.5 180.54M47.1 172.81L45.34 175.24M39.78 166.88L37.77 169.11M33.12 160.22L30.89 162.23M27.19 152.9L24.76 154.66M24.66 143.5L19.46 146.5M17.78 136.61L15.04 137.83M14.4 127.81L11.55 128.74M11.97 118.71L9.03 119.34M10.49 109.41L7.51 109.72M13 100L7 100M10.49 90.59L7.51 90.28M11.97 81.29L9.03 80.66M14.4 72.19L11.55 71.26M17.78 63.39L15.04 62.17M24.66 56.5L19.46 53.5M27.19 47.1L24.76 45.34M33.12 39.78L30.89 37.77M39.78 33.12L37.77 30.89M47.1 27.19L45.34 24.76M56.5 24.66L53.5 19.46M63.39 17.78L62.17 15.04M72.19 14.4L71.26 11.55M81.29 11.97L80.66 9.03M90.59 10.49L90.28 7.51" stroke="#5d656f" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="82" fill="url(#scd0)"/><circle cx="100" cy="100" r="76" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="330 478" transform="rotate(-90 100 100)" opacity=".9"/><g transform="translate(0 4)"><g><circle cx="100" cy="81" r="11" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="100" cy="81" r="3.5" fill="#FF7A1A"/><circle cx="116.45" cy="109.5" r="11" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="116.45" cy="109.5" r="3.5" fill="#FF7A1A"/><circle cx="83.55" cy="109.5" r="11" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="83.55" cy="109.5" r="3.5" fill="#FF7A1A"/><circle cx="100" cy="100" r="6" fill="#FF7A1A"/><animateTransform attributeName="transform" type="rotate" values="0 100 100;720 100 100;720 100 100" keyTimes="0;0.55;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0.25 0.6 0.35 1;0 0 1 1"/></g></g></svg>
+          <div class="card-info">
+            <div class="card-meta">Wear OS · Kotlin · Compose</div>
+            <h3 class="card-title">Fidget Orb</h3>
+            <p class="card-desc">Fidget toys and ten games for my Galaxy Watch, including Night Village, a first-person 3D zombie shooter drawn without a game engine.</p>
+            <div class="card-actions"><button class="card-btn" onclick="openProject('fidget')">Deep Dive →</button><a class="card-link" href="https://github.com/aryaaditya067-lab/FidgetOrb" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="sticky-card gs-scroll project-pair-1" style="top: 15vh;">
+          <svg class="card-disc" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="bzd1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b636d"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#4a525c"/></linearGradient><radialGradient id="scd1" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#11161d"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#bzd1)"/><circle cx="100" cy="100" r="95" fill="#14181d"/><path d="M100 13L100 7M109.41 10.49L109.72 7.51M118.71 11.97L119.34 9.03M127.81 14.4L128.74 11.55M136.61 17.78L137.83 15.04M143.5 24.66L146.5 19.46M152.9 27.19L154.66 24.76M160.22 33.12L162.23 30.89M166.88 39.78L169.11 37.77M172.81 47.1L175.24 45.34M175.34 56.5L180.54 53.5M182.22 63.39L184.96 62.17M185.6 72.19L188.45 71.26M188.03 81.29L190.97 80.66M189.51 90.59L192.49 90.28M187 100L193 100M189.51 109.41L192.49 109.72M188.03 118.71L190.97 119.34M185.6 127.81L188.45 128.74M182.22 136.61L184.96 137.83M175.34 143.5L180.54 146.5M172.81 152.9L175.24 154.66M166.88 160.22L169.11 162.23M160.22 166.88L162.23 169.11M152.9 172.81L154.66 175.24M143.5 175.34L146.5 180.54M136.61 182.22L137.83 184.96M127.81 185.6L128.74 188.45M118.71 188.03L119.34 190.97M109.41 189.51L109.72 192.49M100 187L100 193M90.59 189.51L90.28 192.49M81.29 188.03L80.66 190.97M72.19 185.6L71.26 188.45M63.39 182.22L62.17 184.96M56.5 175.34L53.5 180.54M47.1 172.81L45.34 175.24M39.78 166.88L37.77 169.11M33.12 160.22L30.89 162.23M27.19 152.9L24.76 154.66M24.66 143.5L19.46 146.5M17.78 136.61L15.04 137.83M14.4 127.81L11.55 128.74M11.97 118.71L9.03 119.34M10.49 109.41L7.51 109.72M13 100L7 100M10.49 90.59L7.51 90.28M11.97 81.29L9.03 80.66M14.4 72.19L11.55 71.26M17.78 63.39L15.04 62.17M24.66 56.5L19.46 53.5M27.19 47.1L24.76 45.34M33.12 39.78L30.89 37.77M39.78 33.12L37.77 30.89M47.1 27.19L45.34 24.76M56.5 24.66L53.5 19.46M63.39 17.78L62.17 15.04M72.19 14.4L71.26 11.55M81.29 11.97L80.66 9.03M90.59 10.49L90.28 7.51" stroke="#5d656f" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="82" fill="url(#scd1)"/><circle cx="100" cy="100" r="76" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="330 478" transform="rotate(-90 100 100)" opacity=".9"/><g transform="translate(0 4)"><g transform="rotate(-40 100 100)"><rect x="86" y="68" width="28" height="64" rx="14" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M86 100H114" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="87.6" y="101.6" width="24.8" height="28.8" rx="12.4" fill="#FF7A1A" fill-opacity="0.7"/></g><g><circle cx="126" cy="122" r="12" fill="#000" stroke="#FF7A1A" stroke-width="3"/><path d="M120.5 122l4 4l7 -8" stroke="#FF7A1A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3;0.4;0.9;1" dur="4s" repeatCount="indefinite"/></g></g></svg>
+          <div class="card-info">
+            <div class="card-meta">Web · Health<span class="live">live</span></div>
+            <h3 class="card-title">RxGuard</h3>
+            <p class="card-desc">Locks a pharmacy bill until every antibiotic in it is verified, and turns sales data into an outbreak early warning.</p>
+            <div class="card-actions"><button class="card-btn" onclick="openProject('rx')">Deep Dive →</button><a class="card-link" href="https://rxguard-umber.vercel.app" target="_blank" rel="noopener noreferrer">Open live ↗</a><a class="card-link" href="https://github.com/aryaaditya067-lab/RxGuard" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="sticky-card gs-scroll project-pair-2" style="top: 15vh;">
+          <svg class="card-disc" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="bzd2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b636d"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#4a525c"/></linearGradient><radialGradient id="scd2" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#11161d"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#bzd2)"/><circle cx="100" cy="100" r="95" fill="#14181d"/><path d="M100 13L100 7M109.41 10.49L109.72 7.51M118.71 11.97L119.34 9.03M127.81 14.4L128.74 11.55M136.61 17.78L137.83 15.04M143.5 24.66L146.5 19.46M152.9 27.19L154.66 24.76M160.22 33.12L162.23 30.89M166.88 39.78L169.11 37.77M172.81 47.1L175.24 45.34M175.34 56.5L180.54 53.5M182.22 63.39L184.96 62.17M185.6 72.19L188.45 71.26M188.03 81.29L190.97 80.66M189.51 90.59L192.49 90.28M187 100L193 100M189.51 109.41L192.49 109.72M188.03 118.71L190.97 119.34M185.6 127.81L188.45 128.74M182.22 136.61L184.96 137.83M175.34 143.5L180.54 146.5M172.81 152.9L175.24 154.66M166.88 160.22L169.11 162.23M160.22 166.88L162.23 169.11M152.9 172.81L154.66 175.24M143.5 175.34L146.5 180.54M136.61 182.22L137.83 184.96M127.81 185.6L128.74 188.45M118.71 188.03L119.34 190.97M109.41 189.51L109.72 192.49M100 187L100 193M90.59 189.51L90.28 192.49M81.29 188.03L80.66 190.97M72.19 185.6L71.26 188.45M63.39 182.22L62.17 184.96M56.5 175.34L53.5 180.54M47.1 172.81L45.34 175.24M39.78 166.88L37.77 169.11M33.12 160.22L30.89 162.23M27.19 152.9L24.76 154.66M24.66 143.5L19.46 146.5M17.78 136.61L15.04 137.83M14.4 127.81L11.55 128.74M11.97 118.71L9.03 119.34M10.49 109.41L7.51 109.72M13 100L7 100M10.49 90.59L7.51 90.28M11.97 81.29L9.03 80.66M14.4 72.19L11.55 71.26M17.78 63.39L15.04 62.17M24.66 56.5L19.46 53.5M27.19 47.1L24.76 45.34M33.12 39.78L30.89 37.77M39.78 33.12L37.77 30.89M47.1 27.19L45.34 24.76M56.5 24.66L53.5 19.46M63.39 17.78L62.17 15.04M72.19 14.4L71.26 11.55M81.29 11.97L80.66 9.03M90.59 10.49L90.28 7.51" stroke="#5d656f" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="82" fill="url(#scd2)"/><circle cx="100" cy="100" r="76" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="330 478" transform="rotate(-90 100 100)" opacity=".9"/><g transform="translate(0 4)"><path d="M70 128C70 104 104 112 104 94S128 84 128 76" stroke="#3A4048" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M70 128C70 104 104 112 104 94S128 84 128 76" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="7 7"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.2s" repeatCount="indefinite"/></path><circle cx="70" cy="128" r="4.5" fill="#FF7A1A"/><path d="M128 78c-7 -8 -11 -12 -11 -18a11 11 0 0 1 22 0c0 6 -4 10 -11 18z" fill="#FF7A1A"/><circle cx="128" cy="60" r="4" fill="#000"/></g></svg>
+          <div class="card-info">
+            <div class="card-meta">Web · Maps<span class="live">live</span></div>
+            <h3 class="card-title">SafeRoute</h3>
+            <p class="card-desc">Navigation that compares the fastest, balanced and safest routes, using recent crime news on the map.</p>
+            <div class="card-actions"><button class="card-btn" onclick="openProject('route')">Deep Dive →</button><a class="card-link" href="https://saferoute-rho-topaz.vercel.app" target="_blank" rel="noopener noreferrer">Open live ↗</a><a class="card-link" href="https://github.com/aryaaditya067-lab/Saferoute" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="sticky-card gs-scroll project-pair-2" style="top: 15vh;">
+          <svg class="card-disc" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="bzd3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b636d"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#4a525c"/></linearGradient><radialGradient id="scd3" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#11161d"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#bzd3)"/><circle cx="100" cy="100" r="95" fill="#14181d"/><path d="M100 13L100 7M109.41 10.49L109.72 7.51M118.71 11.97L119.34 9.03M127.81 14.4L128.74 11.55M136.61 17.78L137.83 15.04M143.5 24.66L146.5 19.46M152.9 27.19L154.66 24.76M160.22 33.12L162.23 30.89M166.88 39.78L169.11 37.77M172.81 47.1L175.24 45.34M175.34 56.5L180.54 53.5M182.22 63.39L184.96 62.17M185.6 72.19L188.45 71.26M188.03 81.29L190.97 80.66M189.51 90.59L192.49 90.28M187 100L193 100M189.51 109.41L192.49 109.72M188.03 118.71L190.97 119.34M185.6 127.81L188.45 128.74M182.22 136.61L184.96 137.83M175.34 143.5L180.54 146.5M172.81 152.9L175.24 154.66M166.88 160.22L169.11 162.23M160.22 166.88L162.23 169.11M152.9 172.81L154.66 175.24M143.5 175.34L146.5 180.54M136.61 182.22L137.83 184.96M127.81 185.6L128.74 188.45M118.71 188.03L119.34 190.97M109.41 189.51L109.72 192.49M100 187L100 193M90.59 189.51L90.28 192.49M81.29 188.03L80.66 190.97M72.19 185.6L71.26 188.45M63.39 182.22L62.17 184.96M56.5 175.34L53.5 180.54M47.1 172.81L45.34 175.24M39.78 166.88L37.77 169.11M33.12 160.22L30.89 162.23M27.19 152.9L24.76 154.66M24.66 143.5L19.46 146.5M17.78 136.61L15.04 137.83M14.4 127.81L11.55 128.74M11.97 118.71L9.03 119.34M10.49 109.41L7.51 109.72M13 100L7 100M10.49 90.59L7.51 90.28M11.97 81.29L9.03 80.66M14.4 72.19L11.55 71.26M17.78 63.39L15.04 62.17M24.66 56.5L19.46 53.5M27.19 47.1L24.76 45.34M33.12 39.78L30.89 37.77M39.78 33.12L37.77 30.89M47.1 27.19L45.34 24.76M56.5 24.66L53.5 19.46M63.39 17.78L62.17 15.04M72.19 14.4L71.26 11.55M81.29 11.97L80.66 9.03M90.59 10.49L90.28 7.51" stroke="#5d656f" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="82" fill="url(#scd3)"/><circle cx="100" cy="100" r="76" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="330 478" transform="rotate(-90 100 100)" opacity=".9"/><g transform="translate(0 4)"><clipPath id="dropcd3"><path d="M100 66C94 78 74 96 74 110a26 26 0 0 0 52 0C126 96 106 78 100 66Z"/></clipPath><g clip-path="url(#dropcd3)"><path d="M40 108q5 -5 10 0t10 0q5 -5 10 0t10 0q5 -5 10 0t10 0q5 -5 10 0t10 0q5 -5 10 0t10 0q5 -5 10 0t10 0V140H40Z" fill="#FF7A1A" fill-opacity="0.7"><animateTransform attributeName="transform" type="translate" values="0 2;20 -4;0 2" dur="3s" repeatCount="indefinite"/></path></g><path d="M100 66C94 78 74 96 74 110a26 26 0 0 0 52 0C126 96 106 78 100 66Z" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
+          <div class="card-info">
+            <div class="card-meta">IoT · Hardware · Web<span class="live">live</span></div>
+            <h3 class="card-title">DrainSafe</h3>
+            <p class="card-desc">A drain monitoring console for water level, gas and flow sensors, fed live by an ESP32 over Bluetooth. The first version won 1st place at IDT.</p>
+            <div class="card-actions"><button class="card-btn" onclick="openProject('drain')">Deep Dive →</button><a class="card-link" href="https://drainsafe-sz37.vercel.app" target="_blank" rel="noopener noreferrer">Open live ↗</a><a class="card-link" href="https://github.com/aryaaditya067-lab/drainsafe" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="sticky-card gs-scroll project-pair-3" style="top: 15vh;">
+          <svg class="card-disc" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="bzd4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b636d"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#4a525c"/></linearGradient><radialGradient id="scd4" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#11161d"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#bzd4)"/><circle cx="100" cy="100" r="95" fill="#14181d"/><path d="M100 13L100 7M109.41 10.49L109.72 7.51M118.71 11.97L119.34 9.03M127.81 14.4L128.74 11.55M136.61 17.78L137.83 15.04M143.5 24.66L146.5 19.46M152.9 27.19L154.66 24.76M160.22 33.12L162.23 30.89M166.88 39.78L169.11 37.77M172.81 47.1L175.24 45.34M175.34 56.5L180.54 53.5M182.22 63.39L184.96 62.17M185.6 72.19L188.45 71.26M188.03 81.29L190.97 80.66M189.51 90.59L192.49 90.28M187 100L193 100M189.51 109.41L192.49 109.72M188.03 118.71L190.97 119.34M185.6 127.81L188.45 128.74M182.22 136.61L184.96 137.83M175.34 143.5L180.54 146.5M172.81 152.9L175.24 154.66M166.88 160.22L169.11 162.23M160.22 166.88L162.23 169.11M152.9 172.81L154.66 175.24M143.5 175.34L146.5 180.54M136.61 182.22L137.83 184.96M127.81 185.6L128.74 188.45M118.71 188.03L119.34 190.97M109.41 189.51L109.72 192.49M100 187L100 193M90.59 189.51L90.28 192.49M81.29 188.03L80.66 190.97M72.19 185.6L71.26 188.45M63.39 182.22L62.17 184.96M56.5 175.34L53.5 180.54M47.1 172.81L45.34 175.24M39.78 166.88L37.77 169.11M33.12 160.22L30.89 162.23M27.19 152.9L24.76 154.66M24.66 143.5L19.46 146.5M17.78 136.61L15.04 137.83M14.4 127.81L11.55 128.74M11.97 118.71L9.03 119.34M10.49 109.41L7.51 109.72M13 100L7 100M10.49 90.59L7.51 90.28M11.97 81.29L9.03 80.66M14.4 72.19L11.55 71.26M17.78 63.39L15.04 62.17M24.66 56.5L19.46 53.5M27.19 47.1L24.76 45.34M33.12 39.78L30.89 37.77M39.78 33.12L37.77 30.89M47.1 27.19L45.34 24.76M56.5 24.66L53.5 19.46M63.39 17.78L62.17 15.04M72.19 14.4L71.26 11.55M81.29 11.97L80.66 9.03M90.59 10.49L90.28 7.51" stroke="#5d656f" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="82" fill="url(#scd4)"/><circle cx="100" cy="100" r="76" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="330 478" transform="rotate(-90 100 100)" opacity=".9"/><g transform="translate(0 4)"><rect x="69.4" width="5.2" rx="2.6" fill="#FF7A1A" y="93" height="14"><animate attributeName="height" values="14;6.3;14" dur="0.90s" repeatCount="indefinite"/><animate attributeName="y" values="93;96.85;93" dur="0.90s" repeatCount="indefinite"/></rect><rect x="83.4" width="5.2" rx="2.6" fill="#FF7A1A" y="85" height="30"><animate attributeName="height" values="30;13.5;30" dur="1.03s" repeatCount="indefinite"/><animate attributeName="y" values="85;93.25;85" dur="1.03s" repeatCount="indefinite"/></rect><rect x="97.4" width="5.2" rx="2.6" fill="#FF7A1A" y="77" height="46"><animate attributeName="height" values="46;20.7;46" dur="1.16s" repeatCount="indefinite"/><animate attributeName="y" values="77;89.65;77" dur="1.16s" repeatCount="indefinite"/></rect><rect x="111.4" width="5.2" rx="2.6" fill="#FF7A1A" y="85" height="30"><animate attributeName="height" values="30;13.5;30" dur="1.29s" repeatCount="indefinite"/><animate attributeName="y" values="85;93.25;85" dur="1.29s" repeatCount="indefinite"/></rect><rect x="125.4" width="5.2" rx="2.6" fill="#FF7A1A" y="93" height="14"><animate attributeName="height" values="14;6.3;14" dur="1.42s" repeatCount="indefinite"/><animate attributeName="y" values="93;96.85;93" dur="1.42s" repeatCount="indefinite"/></rect></g></svg>
+          <div class="card-info">
+            <div class="card-meta">AI · Android · Wear OS</div>
+            <h3 class="card-title">Mark</h3>
+            <p class="card-desc">An offline-first AI assistant across Android, Wear OS and Windows, controlled by voice.</p>
+            <div class="card-actions"><button class="card-btn" onclick="openProject('mark')">Deep Dive →</button><a class="card-link" href="https://github.com/aryaaditya067-lab/Mark" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="sticky-card gs-scroll project-pair-3" style="top: 15vh;">
+          <svg class="card-disc" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="bzd5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b636d"/><stop offset=".35" stop-color="#2a3038"/><stop offset=".65" stop-color="#1a1e24"/><stop offset="1" stop-color="#4a525c"/></linearGradient><radialGradient id="scd5" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#11161d"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#bzd5)"/><circle cx="100" cy="100" r="95" fill="#14181d"/><path d="M100 13L100 7M109.41 10.49L109.72 7.51M118.71 11.97L119.34 9.03M127.81 14.4L128.74 11.55M136.61 17.78L137.83 15.04M143.5 24.66L146.5 19.46M152.9 27.19L154.66 24.76M160.22 33.12L162.23 30.89M166.88 39.78L169.11 37.77M172.81 47.1L175.24 45.34M175.34 56.5L180.54 53.5M182.22 63.39L184.96 62.17M185.6 72.19L188.45 71.26M188.03 81.29L190.97 80.66M189.51 90.59L192.49 90.28M187 100L193 100M189.51 109.41L192.49 109.72M188.03 118.71L190.97 119.34M185.6 127.81L188.45 128.74M182.22 136.61L184.96 137.83M175.34 143.5L180.54 146.5M172.81 152.9L175.24 154.66M166.88 160.22L169.11 162.23M160.22 166.88L162.23 169.11M152.9 172.81L154.66 175.24M143.5 175.34L146.5 180.54M136.61 182.22L137.83 184.96M127.81 185.6L128.74 188.45M118.71 188.03L119.34 190.97M109.41 189.51L109.72 192.49M100 187L100 193M90.59 189.51L90.28 192.49M81.29 188.03L80.66 190.97M72.19 185.6L71.26 188.45M63.39 182.22L62.17 184.96M56.5 175.34L53.5 180.54M47.1 172.81L45.34 175.24M39.78 166.88L37.77 169.11M33.12 160.22L30.89 162.23M27.19 152.9L24.76 154.66M24.66 143.5L19.46 146.5M17.78 136.61L15.04 137.83M14.4 127.81L11.55 128.74M11.97 118.71L9.03 119.34M10.49 109.41L7.51 109.72M13 100L7 100M10.49 90.59L7.51 90.28M11.97 81.29L9.03 80.66M14.4 72.19L11.55 71.26M17.78 63.39L15.04 62.17M24.66 56.5L19.46 53.5M27.19 47.1L24.76 45.34M33.12 39.78L30.89 37.77M39.78 33.12L37.77 30.89M47.1 27.19L45.34 24.76M56.5 24.66L53.5 19.46M63.39 17.78L62.17 15.04M72.19 14.4L71.26 11.55M81.29 11.97L80.66 9.03M90.59 10.49L90.28 7.51" stroke="#5d656f" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="82" fill="url(#scd5)"/><circle cx="100" cy="100" r="76" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-dasharray="330 478" transform="rotate(-90 100 100)" opacity=".9"/><g transform="translate(0 4)"><path d="M94 118V78L118 72V110" stroke="#FF7A1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="87" cy="119" rx="8.5" ry="6.5" fill="#FF7A1A"/><ellipse cx="111" cy="111" rx="8.5" ry="6.5" fill="#FF7A1A"/><circle cx="70" cy="78" r="3.2" fill="#FF7A1A"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="132" cy="92" r="2.6" fill="#FF7A1A"><animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite"/></circle><circle cx="74" cy="130" r="2.2" fill="#FF7A1A"><animate attributeName="opacity" values="0.2;1;0.2" dur="2.6s" repeatCount="indefinite"/></circle><circle cx="130" cy="130" r="3" fill="#FF7A1A"><animate attributeName="opacity" values="0.2;1;0.2" dur="3.1s" repeatCount="indefinite"/></circle></g></svg>
+          <div class="card-info">
+            <div class="card-meta">Windows · Product</div>
+            <h3 class="card-title">Lyric Constellation</h3>
+            <p class="card-desc">A live synced-lyrics wallpaper for Windows that follows whatever song is playing. On sale on Gumroad.</p>
+            <div class="card-actions"><button class="card-btn" onclick="openProject('lyric')">Deep Dive →</button><a class="card-link" href="https://github.com/aryaaditya067-lab/lyric-constellation" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTACT FOOTER -->
+    <footer class="contact" id="connect">
+      <div class="contact-inner">
+        <div class="contact-kicker">Get in touch</div>
+        <h2>Let's Talk<span style="color:var(--orange)">.</span></h2>
+        <p class="contact-copy">
+          Have a project, internship opportunity, hackathon idea, or just want to talk tech?
+          I'm always up for a good conversation.
+        </p>
+        <div class="contact-links">
+          <a class="contact-email" href="mailto:adityaaryaatwork@gmail.com">adityaaryaatwork@gmail.com</a>
+          <a href="https://github.com/aryaaditya067-lab" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
+          <a href="https://www.linkedin.com/in/aditya-arya-168a63241" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Aditya Arya · Bengaluru, India</span>
+          <span>Built with Chai ☕</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- REUSABLE MODAL (FLAP) WITH ORANGE BORDER -->
+  <div class="modal-overlay" id="projectModal">
+    <div class="modal-card" data-lenis-prevent>
+      <div class="modal-header">
+        <span class="modal-label">project / deep dive</span>
+        <button class="close-btn" onclick="closeModal()" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="projectBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="infoModal">
+    <div class="modal-card" data-lenis-prevent>
+      <div class="modal-header">
+        <span class="modal-label">about / Aditya Arya</span>
+        <button class="close-btn" onclick="closeModal()" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-kicker">B.Tech CSE · DSATM · Bengaluru</div>
+        <h2>A little more about me.</h2>
+        <p class="modal-intro">I'm Aditya Arya, a B.Tech CSE student at Dayananda Sagar Academy of Technology and Management (DSATM), Bengaluru. My focus is Android and Wear OS, I build web apps alongside, and I'm strengthening DSA for internships.</p>
+        <div class="detail-grid">
+          <div class="detail-box"><h4>Current stack</h4><p>Kotlin · Jetpack Compose · Wear OS · Firebase · React · TypeScript · Next.js · Spring Boot · MongoDB · C++</p></div>
+          <div class="detail-box"><h4>What I care about</h4><p>Clean UI/UX, technically challenging problems, useful products, hackathons and learning by shipping.</p></div>
+          <div class="detail-box"><h4>Now</h4><p>Learning DSA in C++, and pushing what a smartwatch can do with Fidget Orb and Night Village.</p></div>
+          <div class="detail-box"><h4>Next</h4><p>Strengthen DSA, ship stronger projects and become internship-ready.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script>
+    let lenis = null;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (window.Lenis && !reduceMotion) {
+      lenis = new Lenis({
+        duration: 1.45,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1
+      });
+
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
+    const stopScroll = () => {
+      if (lenis) lenis.stop();
+      document.body.style.overflow = 'hidden';
+    };
+
+    const startScroll = () => {
+      if (lenis) lenis.start();
+      document.body.style.overflow = '';
+    };
+
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const glow = document.getElementById('mouse-glow');
+
+      if (glow && !reduceMotion) {
+        const xTo = gsap.quickTo(glow, "x", {duration: 0.6, ease: "power3"});
+        const yTo = gsap.quickTo(glow, "y", {duration: 0.6, ease: "power3"});
+
+        window.addEventListener('mousemove', (e) => {
+          xTo(e.clientX);
+          yTo(e.clientY);
+        });
+      }
+
+      const initAnimations = () => {
+        if (reduceMotion) {
+          gsap.set(".hero-text, .gs-fade, .gs-scroll, .gs-reveal", {
+            clearProps: "all",
+            opacity: 1,
+            y: 0
+          });
+          return;
+        }
+
+        const tl = gsap.timeline();
+
+        tl.to(".hero-text", {
+          y: 0,
+          duration: 0.95,
+          stagger: 0.1,
+          ease: "power4.out",
+          delay: 0.2
+        })
+        .fromTo(".hero-svg path",
+          { strokeDashoffset: 220 },
+          { strokeDashoffset: 0, duration: 1, ease: "power2.inOut" },
+          "-=0.4"
+        )
+        .fromTo(".gs-fade",
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.95, stagger: 0.2 },
+          "-=0.6"
+        );
+
+        gsap.fromTo(".draw-path",
+          { strokeDasharray: 1000, strokeDashoffset: 1000 },
+          { strokeDashoffset: 0, duration: 2, ease: "power2.inOut", delay: 0.5 }
+        );
+
+        const doodle = document.getElementById('hero-doodle');
+        if (doodle) {
+          window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            gsap.to(doodle, { x, y, duration: 1, ease: "power2.out" });
+          });
+        }
+
+        gsap.utils.toArray('.gs-scroll').forEach((element, i) => {
+          gsap.fromTo(element,
+            { opacity: 0, y: 55, rotationX: -12, transformPerspective: 900 },
+            {
+              scrollTrigger: { trigger: element, start: "top 85%" },
+              opacity: 1, y: 0, rotationX: 0, duration: 1.05, ease: "power3.out"
+            }
+          );
+        });
+
+        // ===== 3D TILT-ON-HOVER (desktop / fine pointer only) =====
+        if (window.matchMedia('(pointer: fine)').matches) {
+          const tiltEls = document.querySelectorAll('.hero-container, .sticky-card, .profile-card, .about-container');
+          tiltEls.forEach(el => {
+            const rotX = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
+            const rotY = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" });
+            const liftY = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
+            el.style.transformPerspective = "1000px";
+            el.addEventListener('mousemove', (e) => {
+              const r = el.getBoundingClientRect();
+              const px = (e.clientX - r.left) / r.width - 0.5;
+              const py = (e.clientY - r.top) / r.height - 0.5;
+              rotX(py * -6);
+              rotY(px * 6);
+              liftY(-4);
+            });
+            el.addEventListener('mouseleave', () => {
+              rotX(0); rotY(0); liftY(0);
+            });
+          });
+        }
+
+        // ===== Floating 3D orb accents drifting in the hero =====
+        gsap.utils.toArray('.orb').forEach((orb, i) => {
+          gsap.to(orb, {
+            y: i % 2 ? 26 : -26,
+            x: i % 2 ? -16 : 16,
+            rotation: 360,
+            duration: 9 + i * 2,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true
+          });
+        });
+
+        gsap.to("#marquee", {
+          xPercent: -33.33,
+          ease: "none",
+          duration: 22,
+          repeat: -1
+        });
+
+        gsap.to(".marquee-container", {
+          y: -8,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".marquee-container",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1
+          }
+        });
+
+        // Two project cards act as one scrolling scene.
+        const projectPairs = [
+          gsap.utils.toArray('.project-pair-1'),
+          gsap.utils.toArray('.project-pair-2'),
+          gsap.utils.toArray('.project-pair-3')
+        ];
+
+        // Desktop-only stacked-card effect. Mobile keeps cards fully readable.
+        if (window.matchMedia('(min-width: 621px)').matches) {
+          projectPairs.forEach((pair, i) => {
+            if (i < projectPairs.length - 1 && pair.length) {
+              gsap.to(pair, {
+                scale: 0.97,
+                opacity: 0.5,
+                filter: "blur(1.5px)",
+                scrollTrigger: {
+                  trigger: pair[0],
+                  start: "top 15%",
+                  endTrigger: projectPairs[i + 1][0],
+                  end: "top 15%",
+                  scrub: true,
+                  invalidateOnRefresh: true
+                }
+              });
+            }
+          });
+        }
+
+        gsap.utils.toArray('.gs-reveal').forEach(elem => {
+          gsap.fromTo(elem,
+            { y: 50, opacity: 0 },
+            {
+              scrollTrigger: { trigger: elem, start: "top 85%" },
+              y: 0, opacity: 1, duration: 1.15, ease: 'power3.out'
+            }
+          );
+        });
+
+        // More layered motion for skills and buttons.
+        gsap.utils.toArray('.skillrow span').forEach((el, i) => {
+          gsap.fromTo(el,
+            { y: 24, opacity: 0, scale: 0.88, rotation: i % 2 ? 1.5 : -1.5 },
+            {
+              scrollTrigger: { trigger: el, start: "top 92%", once: true },
+              y: 0, opacity: 1, scale: 1, rotation: 0,
+              duration: 0.65,
+              delay: i * 0.045,
+              ease: "back.out(1.7)"
+            }
+          );
+        });
+
+        gsap.utils.toArray('.card-btn').forEach((btn, i) => {
+          gsap.fromTo(btn,
+            { y: 18, opacity: 0 },
+            {
+              scrollTrigger: { trigger: btn, start: "top 92%", once: true },
+              y: 0, opacity: 1, duration: 0.7,
+              delay: 0.08 + (i * 0.06),
+              ease: "power3.out"
+            }
+          );
+        });
+
+        gsap.utils.toArray('.contact-links a').forEach((link, i) => {
+          gsap.fromTo(link,
+            { y: 12, scale: 0.97 },
+            {
+              scrollTrigger: { trigger: link, start: "top 92%", once: true },
+              y: 0, scale: 1,
+              duration: 0.75,
+              delay: i * 0.08,
+              ease: "power3.out",
+              clearProps: "transform"
+            }
+          );
+        });
+
+        // Gentle parallax on section headings.
+        gsap.utils.toArray('.sec-head h2').forEach(head => {
+          gsap.to(head, {
+            x: 35,
+            ease: "none",
+            scrollTrigger: {
+              trigger: head,
+              start: "top 90%",
+              end: "bottom 15%",
+              scrub: 1.2
+            }
+          });
+        });
+      };
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('load', initAnimations, {once: true});
+      } else {
+        initAnimations();
+      }
+    } else {
+      // Graceful fallback if animation libraries fail to load.
+      document.querySelectorAll('.hero-text, .gs-fade, .gs-scroll, .gs-reveal').forEach(el => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (nav) nav.classList.toggle('scrolled', window.scrollY > 50);
+    }, {passive: true});
+
+    const projectData = {
+ "fidget": {
+  "kicker": "Wear OS · Kotlin · Compose",
+  "title": "Fidget Orb",
+  "intro": "A Wear OS app that started as a fidget toy for my Galaxy Watch 6 Classic and grew into a small game console for the wrist.",
+  "boxes": [
+   [
+    "Tech stack",
+    "Kotlin, Jetpack Compose for Wear OS, and Canvas for every game."
+   ],
+   [
+    "What's inside",
+    "Fidget toys like a spinner, tilt ball, bubble wrap and dial, plus ten games."
+   ],
+   [
+    "Night Village",
+    "My own 3D renderer: baked moonlight and lamp light, a torch that follows your aim, fog and lightning."
+   ],
+   [
+    "Controls",
+    "Turn the bezel to look around, tap to shoot, swipe to reload. The watch beats like a heart when a zombie is close."
+   ]
+  ]
+ },
+ "rx": {
+  "kicker": "Web · Health",
+  "title": "RxGuard",
+  "intro": "A pharmacy tool aimed at antibiotic misuse: a bill cannot go through until each antibiotic on it has been checked.",
+  "boxes": [
+   [
+    "Tech stack",
+    "React, Firebase and Tailwind CSS. Live on Vercel."
+   ],
+   [
+    "At the counter",
+    "Each antibiotic on a bill needs a verification step before the sale completes."
+   ],
+   [
+    "Early warning",
+    "Antibiotic sales are aggregated so a sudden rise in an area can flag a possible outbreak."
+   ],
+   [
+    "Demonstrates",
+    "Product thinking for a real public-health problem, full-stack web and Firebase."
+   ]
+  ]
+ },
+ "route": {
+  "kicker": "Web · Maps",
+  "title": "SafeRoute",
+  "intro": "A navigation web app that asks a different question: not just how fast a route is, but how safe it is.",
+  "boxes": [
+   [
+    "Tech stack",
+    "Next.js, React, TypeScript, Tailwind and Leaflet with OpenStreetMap; Java and Spring Boot with MongoDB on the backend."
+   ],
+   [
+    "Three routes",
+    "Every trip shows a fastest, a balanced and a safest option side by side."
+   ],
+   [
+    "Crime layer",
+    "Areas with recent crime news are marked red on the map with the story behind them."
+   ],
+   [
+    "My rule",
+    "No fake data: every route and marker comes from a real source."
+   ]
+  ]
+ },
+ "drain": {
+  "kicker": "IoT · Hardware · Web",
+  "title": "DrainSafe",
+  "intro": "A smart drain-monitoring system that makes blockages and gas build-up visible before they become a problem.",
+  "boxes": [
+   [
+    "Hardware",
+    "ESP32 with water-level sensors in three chambers, an MQ135 gas sensor, a flow sensor and a relay-driven pump."
+   ],
+   [
+    "Software",
+    "A React and TypeScript console in the style of industrial control-room software: monitoring, pump control, alerts, SOS and history."
+   ],
+   [
+    "Award",
+    "The first prototype, with a Kotlin Android app over Bluetooth, won 1st place at IDT in my 2nd semester."
+   ],
+   [
+    "Demonstrates",
+    "Hardware and software working together on a real-world problem."
+   ]
+  ]
+ },
+ "mark": {
+  "kicker": "AI · Android · Wear OS",
+  "title": "Mark",
+  "intro": "A personal assistant built as a real product rather than a chat window.",
+  "boxes": [
+   [
+    "Tech stack",
+    "Kotlin, Jetpack Compose, Firebase, and Groq function calling with Llama 3.3 70B."
+   ],
+   [
+    "Fast path",
+    "Simple commands like \"turn off the torch\" are matched offline, so they work instantly without the AI."
+   ],
+   [
+    "Roadmap",
+    "Wear OS module, watch-phone sync, a laptop agent and a wake word."
+   ],
+   [
+    "Demonstrates",
+    "AI integration, multi-device architecture and product thinking."
+   ]
+  ]
+ },
+ "lyric": {
+  "kicker": "Windows · Product",
+  "title": "Lyric Constellation",
+  "intro": "The trending lock-screen lyrics effect, rebuilt for Windows as a wallpaper that follows the song you are playing.",
+  "boxes": [
+   [
+    "How it works",
+    "Reads the Windows media session, so it works with Spotify without needing the Spotify API."
+   ],
+   [
+    "Look",
+    "Words appear as a constellation, colours change with each song, on a glassy card."
+   ],
+   [
+    "Selling it",
+    "A one-time purchase on Gumroad with licence keys; updates ship through GitHub Releases."
+   ],
+   [
+    "Demonstrates",
+    "Taking a side project all the way to a paid product."
+   ]
+  ]
+ }
+};
+
+    const modal = document.getElementById('projectModal');
+    
+    function openProject(key) {
+      const p = projectData[key];
+      document.getElementById('projectBody').innerHTML = `
+        <div class="modal-kicker">${p.kicker}</div>
+        <h2>${p.title}</h2>
+        <p class="modal-intro">${p.intro}</p>
+        <div class="detail-grid">
+          ${p.boxes.map(x => `<div class="detail-box"><h4>${x[0]}</h4><p>${x[1]}</p></div>`).join('')}
+        </div>
+      `;
+      modal.classList.add('open');
+      stopScroll();
+    }
+
+    document.getElementById('openInfo').addEventListener('click', () => {
+      document.getElementById('infoModal').classList.add('open');
+      stopScroll();
+    });
+
+    function closeModal() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+      setTimeout(() => {
+        startScroll();
+      }, 400);
+    }
+    
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+      m.addEventListener('click', (e) => {
+        if (e.target === m) closeModal();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+    // ===== Live watch + doodle watch show the real time =====
+    (function () {
+      const time = document.getElementById('lw-time');
+      const sec = document.getElementById('lw-sec');
+      const bezel = document.getElementById('lw-bezel');
+      const hourHand = document.getElementById('dw-hour');
+      const minHand = document.getElementById('dw-min');
+      const pad = n => String(n).padStart(2, '0');
+      function tick() {
+        const d = new Date();
+        const s = d.getSeconds() + d.getMilliseconds() / 1000;
+        if (time) time.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+        if (sec) sec.style.transform = 'rotate(' + (s * 6) + 'deg)';
+        const m = d.getMinutes() + s / 60;
+        const h = (d.getHours() % 12) + m / 60;
+        if (minHand) minHand.setAttribute('transform', 'rotate(' + (m * 6) + ' 222 118)');
+        if (hourHand) hourHand.setAttribute('transform', 'rotate(' + (h * 30) + ' 222 118)');
+        requestAnimationFrame(tick);
+      }
+      tick();
+      if (bezel) {
+        window.addEventListener('scroll', () => {
+          bezel.style.transform = 'rotate(' + (-window.scrollY * 0.06) + 'deg)';
+        }, { passive: true });
+      }
+      // complications fill and count up when the watch comes into view
+      const rings = document.querySelectorAll('.lw-ring');
+      const nums = document.querySelectorAll('.lw-num');
+      const watch = document.querySelector('.live-watch');
+      if (watch && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          if (!entries[0].isIntersecting) return;
+          io.disconnect();
+          const t0 = performance.now();
+          (function step(t) {
+            const k = Math.min(1, (t - t0) / 1400);
+            const e = 1 - Math.pow(1 - k, 3);
+            rings.forEach(r => {
+              const c = +r.dataset.circ;
+              r.setAttribute('stroke-dasharray', (c * r.dataset.frac * e).toFixed(1) + ' ' + c);
+            });
+            nums.forEach(n => { n.textContent = Math.round(n.dataset.val * e); });
+            if (k < 1) requestAnimationFrame(step);
+          })(t0);
+        }, { threshold: 0.4 });
+        io.observe(watch);
+      } else {
+        rings.forEach(r => r.setAttribute('stroke-dasharray', (r.dataset.circ * r.dataset.frac) + ' ' + r.dataset.circ));
+      }
+    })();
+  </script>
+  <script type="module" src="watch3d.js"></script>
+  <script src="fireflies.js" defer></script>
+</body>
+</html>
