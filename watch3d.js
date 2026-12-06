@@ -174,7 +174,7 @@ function init() {
     bezelAngle = damp(bezelAngle, -scrollY * 0.0016, 5, dt);
     bezel.rotation.z = bezelAngle;
 
-    drawScreen(screenCanvas, t);
+    drawScreen(screenCanvas, t, intro);
     screenTex.needsUpdate = true;
     renderer.render(scene, camera);
     if (first) { first = false; stage.classList.add('is-3d'); }
@@ -249,8 +249,8 @@ function drawBezel() {
   return c;
 }
 
-function drawScreen(c, t) {
-  // a clean face: minute ticks, a sweeping seconds dot and the time, nothing else
+function drawScreen(c, t, fill = 1) {
+  // minute ticks, a sweeping seconds dot, the time, the city and three rings
   const S = c.width, C = S / 2, g = c.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   const bg = g.createRadialGradient(C, C * 0.8, 0, C, C, C);
@@ -278,11 +278,35 @@ function drawScreen(c, t) {
   g.font = '600 200px Inter, system-ui, sans-serif';
   const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
   const wh = g.measureText(hh).width, wm = g.measureText(mm).width, gap = 60;
-  const x0 = -(wh + gap + wm) / 2, y0 = 70;
+  const x0 = -(wh + gap + wm) / 2, y0 = 20;
   g.fillText(hh, x0, y0); g.fillText(mm, x0 + wh + gap, y0);
   g.fillStyle = EMBER; g.globalAlpha = sec % 2 < 1 ? 1 : 0.2;
   g.beginPath(); g.arc(x0 + wh + gap / 2, y0 - 112, 12, 0, Math.PI * 2); g.arc(x0 + wh + gap / 2, y0 - 46, 12, 0, Math.PI * 2); g.fill();
   g.globalAlpha = 1;
+  // city
+  g.fillStyle = '#8B949E'; g.font = '600 30px Inter, system-ui, sans-serif';
+  spaced(g, 'BENGALURU', 0, 74, 8);
+  // complications: projects, live apps, games
+  const comps = [[-150, 6, 'APPS', 0.75], [0, 3, 'LIVE', 0.5], [150, 10, 'GAMES', 1]];
+  for (const [x, v, lab, f] of comps) {
+    const y = 196, r = 56, k = clamp(fill, 0, 1);
+    g.lineWidth = 11; g.lineCap = 'round';
+    g.strokeStyle = '#1d242c'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = EMBER; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f * k); g.stroke();
+    g.fillStyle = '#F5F7FA'; g.font = '600 44px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillText(String(Math.round(v * k)), x, y + 2);
+    g.fillStyle = '#8B949E'; g.font = '600 20px Inter, system-ui, sans-serif'; g.textBaseline = 'alphabetic';
+    spaced(g, lab, x, y + r + 36, 3);
+  }
   g.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function spaced(g, text, x, y, tracking) {
+  const ws = [...text].map((ch) => g.measureText(ch).width);
+  const total = ws.reduce((a, b) => a + b, 0) + tracking * (text.length - 1);
+  let cx = x - total / 2;
+  const align = g.textAlign; g.textAlign = 'left';
+  [...text].forEach((ch, i) => { g.fillText(ch, cx, y); cx += ws[i] + tracking; });
+  g.textAlign = align;
 }
 
