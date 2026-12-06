@@ -13,7 +13,7 @@ const small = matchMedia('(max-width: 620px)').matches;
 if (stage && canvas && !reduce && !small) {
   const io = new IntersectionObserver((es) => {
     if (es[0].isIntersecting) { io.disconnect(); try { init(); } catch (e) { console.warn('3D watch off:', e); } }
-  }, { rootMargin: '200px 0px' });
+  }, { rootMargin: '0px 0px -10% 0px' });
   io.observe(stage);
 }
 
@@ -143,7 +143,8 @@ function init() {
     const t = now / 1000;
 
     // scroll progress of the section through the viewport, 0..1
-    pTarget = clamp(scrollY / (innerHeight * 0.9), 0, 1);   // 0 at the top of the page
+    const r = stage.getBoundingClientRect();      // 0.5 = watch centred in the viewport
+    pTarget = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1);
     p = damp(p, pTarget, 6, dt);
 
     tiltX = damp(tiltX, tTiltX, 4, dt);
@@ -157,19 +158,19 @@ function init() {
     }
 
     // choreography driven by p
-    const face = smooth(0, 0.7, p);                  // turn to face the viewer
-    const dive = smooth(0.1, 1, p);
+    const face = smooth(0.08, 0.42, p);                  // turn to face the viewer
+    const dive = smooth(0.3, 0.62, p);
     const intro = 1 - Math.pow(1 - clamp((now - born) / 1800, 0, 1), 3);                 // camera moves in
-        watch.rotation.x = lerp(-0.28, 0.02, face) + tiltX + Math.sin(t * 0.8) * 0.02;
-    watch.rotation.y = lerp(0.5, 0, face) + tiltY + spin - (1 - intro) * Math.PI * 1.5;
-    watch.rotation.z = lerp(0.12, 0, face);
+        watch.rotation.x = lerp(-0.55, 0.04, face) + tiltX + Math.sin(t * 0.8) * 0.02;
+    watch.rotation.y = lerp(0.7, -0.1, face) + tiltY + spin - (1 - intro) * Math.PI * 1.5;
+    watch.rotation.z = lerp(0.16, 0, face);
     watch.scale.setScalar(lerp(0.6, 1, intro));
     watch.position.y = Math.sin(t * 1.1) * 0.05;
-    camera.position.z = lerp(6.6, 5.6, dive);
+    camera.position.z = lerp(7.4, 5.4, dive);
     camera.position.y = lerp(0.15, 0, dive);
     camera.lookAt(0, 0, 0);
-    glow.material.opacity = 0.32 + 0.12 * Math.sin(t * 1.6);
-    const gs = 3.2 * camera.position.z / 7.4; glow.scale.set(gs, gs, 1);
+    glow.material.opacity = 0.7 + 0.3 * Math.sin(t * 1.6);
+    const gs = 3.4 * camera.position.z / 7.4; glow.scale.set(gs, gs, 1);
 
     bezelAngle = damp(bezelAngle, -scrollY * 0.0016, 5, dt);
     bezel.rotation.z = bezelAngle;
