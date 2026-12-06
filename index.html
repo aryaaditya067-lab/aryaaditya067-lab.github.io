@@ -695,7 +695,7 @@
     .hero-container .doodle #dw-hour, .hero-container .doodle #dw-min { transition: none; }
 
     /* project cards get a little OLED watch screen */
-    .sticky-card { position: sticky; overflow: hidden; }
+    .sticky-card { position: sticky; }
     .card-disc { position: absolute; top: 30px; right: 30px; width: 96px; height: 96px;
       filter: drop-shadow(0 14px 24px rgba(36,31,25,.28)); transition: transform .6s var(--ease); }
     .sticky-card:hover .card-disc { transform: rotate(-8deg) scale(1.06); }
@@ -711,8 +711,9 @@
     .card-link:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-3px); }
 
     /* ===== ON MY WRIST: dark band ===== */
+    .wrist-band, .sticky-card, .contact, .hero-container { overflow: clip; }
     .wrist { max-width: 1200px; margin: 120px auto 0; padding: 0 4vw; }
-    .wrist-band { position: relative; overflow: hidden; border-radius: 44px; padding: 70px 64px 56px; color: var(--bg);
+    .wrist-band { position: relative; border-radius: 44px; padding: 70px 64px 56px; color: var(--bg);
       background: radial-gradient(circle at 22% 30%, rgba(255,122,26,.16), transparent 38%), radial-gradient(circle at 90% 100%, rgba(199,98,54,.14), transparent 40%), var(--ink);
       box-shadow: var(--shadow-lg); }
     .wrist-band::before { content: ""; position: absolute; width: 560px; height: 560px; right: -260px; top: -300px;
