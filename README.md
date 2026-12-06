@@ -1,5 +1,5 @@
 # aryaaditya067-lab.github.io
 
-My portfolio website: **[aryaaditya067-lab.github.io](https://aryaaditya067-lab.github.io)**
+My portfolio website: **[adityaportfolio-kohl.vercel.app](https://adityaportfolio-kohl.vercel.app)** (also on [GitHub Pages](https://aryaaditya067-lab.github.io))
 
-A single HTML page with GSAP and Lenis for motion. The watch in the "On my wrist" section shows the real time and its bezel turns as you scroll.
+A single HTML page with GSAP and Lenis for motion. The 3D watch in the "How I build" section shows the real time and turns as you scroll.
