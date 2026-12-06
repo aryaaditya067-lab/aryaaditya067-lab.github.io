@@ -821,6 +821,24 @@
       .wrist-grid--text .wrist-facts b { font-size: 2rem; min-width: 0; }
       .hero-watch .watch-stage { max-width: 300px; }
     }
+
+    /* ===== doodle v2: me at my desk ===== */
+    .doodle .dd-light { fill: var(--orange); stroke: none; opacity: .09; }
+    .doodle .dd-code { stroke-width: 3; stroke-dasharray: 44; stroke-dashoffset: 44; animation: ddType 3.2s steps(12) infinite; }
+    .doodle .dd-c2 { animation-delay: .5s; } .doodle .dd-c3 { animation-delay: 1s; } .doodle .dd-c4 { animation-delay: 1.5s; }
+    @keyframes ddType { 0% { stroke-dashoffset: 44; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .doodle .dd-steam { stroke-width: 1.6; opacity: 0; animation: ddSteam 3s ease-in-out infinite; transform-box: fill-box; }
+    .doodle .dd-s2 { animation-delay: 1.4s; }
+    @keyframes ddSteam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-10px); } }
+    .doodle .dd-arm { animation: ddTap .32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 0; }
+    .doodle .dd-arm2 { animation-delay: .16s; }
+    @keyframes ddTap { to { transform: translateY(-1.6px) rotate(-.6deg); } }
+    .doodle .dd-watch { fill: var(--orange); stroke: none; animation: ddGlow 2s ease-in-out infinite; }
+    @keyframes ddGlow { 50% { fill: #ffb27a; } }
+    .doodle .dd-plant { animation: ddSway 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes ddSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    .doodle .dd-bird { animation: ddBob 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 100%; }
+    @keyframes ddBob { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 80% { transform: rotate(4deg); } 85% { transform: rotate(-8deg); } }
 </style>
 </head>
 <body>
@@ -863,16 +881,39 @@
         </div>
       </div>
       <div class="doodle-wrap gs-fade">
-        <svg class="doodle" id="hero-doodle" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-          <path class="thin accent-green draw-path" d="M18 260 C 6 225, 24 200, 44 192"/><path class="thin accent-green draw-path" d="M26 260 C 40 220, 22 195, 10 182"/><path class="thin accent-green draw-path" d="M34 260 C 46 236, 64 218, 82 212"/>
-          <path class="draw-path" d="M20 258 Q150 272 282 258"/>
-          <rect class="fill-paper draw-path" x="98" y="66" width="72" height="146" rx="11"/>
-          <line class="draw-path" x1="113" y1="86" x2="155" y2="86"/><rect class="draw-path" x="113" y="102" width="42" height="58" rx="4"/><line class="draw-path" x1="124" y1="178" x2="144" y2="178"/><path class="thin draw-path" d="M155 118 l10 8 -10 8" />
-          <circle class="fill-paper draw-path" cx="222" cy="118" r="31"/><rect class="draw-path" x="211" y="83" width="22" height="13" rx="3"/><rect class="draw-path" x="211" y="139" width="22" height="13" rx="3"/><line id="dw-hour" class="accent-green draw-path" x1="222" y1="118" x2="222" y2="104"/><line id="dw-min" class="accent-green draw-path" x1="222" y1="118" x2="222" y2="97"/><circle cx="222" cy="118" r="2.2" class="fill-ink"/>
-          <circle class="fill-ink" cx="80" cy="58" r="8"/><path class="draw-path" d="M88 56 L98 60 L88 63"/><path class="thin draw-path" d="M74 66 L70 74 M86 66 L90 74"/>
-          <path class="fill-ink" d="M250 250 q-4 -18 10 -22 q4 -8 14 -6 q10 -8 18 2 q10 0 8 12 q6 4 2 12 q2 8 -6 10 l-2 8 -6 0 0 -6 -8 0 0 6 -6 0 -1 -8 q-14 -1 -23 -8 z"/>
-          <circle class="fill-ink" cx="140" cy="228" r="13"/><path class="draw-path" d="M140 241 L140 264 M140 249 L118 259 M140 249 L162 244 M140 264 L127 280 M140 264 L153 280"/><path class="thin draw-path" d="M118 259 q-6 4 -4 10"/>
-          <path class="thin accent-green draw-path" d="M280 258 C 288 224, 270 200, 258 190"/><path class="thin accent-green draw-path" d="M272 258 C 262 230, 278 214, 290 206"/>
+        <svg class="doodle" id="hero-doodle" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A doodle of me coding at a desk with chai, a lamp and a bird">
+          <!-- floor, desk -->
+          <path class="draw-path" d="M10 272 Q150 280 290 272"/>
+          <path class="draw-path" d="M100 192 H276"/><path class="draw-path" d="M128 192 V270 M262 192 V270"/>
+          <!-- wall clock: hands show the real time -->
+          <circle class="fill-paper draw-path" cx="196" cy="58" r="20"/>
+          <path class="thin draw-path" d="M196 41 v3 M196 72 v3 M179 58 h3 M210 58 h3"/>
+          <line id="dw-hour" class="accent-green draw-path" x1="196" y1="58" x2="196" y2="48"/>
+          <line id="dw-min" class="accent-green draw-path" x1="196" y1="58" x2="196" y2="43"/>
+          <circle class="fill-ink" cx="196" cy="58" r="2"/>
+          <!-- plant -->
+          <g class="dd-plant"><path class="thin accent-green draw-path" d="M29 250 q-14 -20 -6 -42 M29 250 q2 -28 15 -36 M29 250 q-3 -16 -18 -22"/></g>
+          <path class="fill-paper draw-path" d="M18 250 h22 l-3 22 h-16 z"/>
+          <!-- lamp, its light and the bird -->
+          <path class="dd-light" d="M240 121 L268 121 L254 190 L222 190 Z"/>
+          <path class="draw-path" d="M256 192 h16 M264 192 L276 152 L254 118"/>
+          <path class="fill-paper draw-path" d="M238 122 L256 106 L270 120 Z"/>
+          <g class="dd-bird"><ellipse class="fill-ink" cx="254" cy="100" rx="8" ry="5.5"/><circle class="fill-ink" cx="261" cy="93" r="4.5"/><path class="draw-path" d="M265 92 l6 1.5 l-6 1.5"/><path class="thin draw-path" d="M246 100 l-6 -3"/></g>
+          <!-- laptop with code being typed -->
+          <rect class="fill-paper draw-path" x="140" y="124" width="66" height="60" rx="5"/>
+          <path class="fill-paper draw-path" d="M126 192 L216 192 L209 185 L133 185 Z"/>
+          <path class="dd-code" d="M149 138 h34"/><path class="dd-code dd-c2" d="M155 148 h26"/><path class="dd-code dd-c3 accent-green" d="M155 158 h38"/><path class="dd-code dd-c4" d="M149 168 h18"/>
+          <!-- chai with steam -->
+          <path class="dd-steam" d="M229 166 q-4 -6 0 -12 q4 -6 0 -12"/><path class="dd-steam dd-s2" d="M238 166 q-4 -6 0 -12 q4 -6 0 -12"/>
+          <path class="fill-paper draw-path" d="M222 170 h22 l-3 20 h-16 z"/><path class="draw-path" d="M244 174 q9 3 0 11 M216 191 h34"/>
+          <!-- me: stool, legs, body, wavy hair -->
+          <path class="draw-path" d="M44 212 H88 M50 212 L46 270 M82 212 L86 270"/>
+          <path class="draw-path" d="M68 210 L106 207 L108 262 L121 262"/>
+          <path class="draw-path" d="M66 150 Q69 180 68 210"/>
+          <circle class="fill-ink" cx="64" cy="133" r="15"/>
+          <path class="thin draw-path" d="M50 128 q2 -12 12 -11 q5 -10 14 -3 q9 -1 9 9"/>
+          <g class="dd-arm"><path class="draw-path" d="M67 158 L92 177 L138 183"/></g>
+          <g class="dd-arm dd-arm2"><path class="draw-path" d="M69 161 L97 182 L148 186"/><circle class="dd-watch" cx="128" cy="184.6" r="4.6"/></g>
         </svg>
       </div>
     </header>
@@ -1479,8 +1520,8 @@
         if (sec) sec.style.transform = 'rotate(' + (s * 6) + 'deg)';
         const m = d.getMinutes() + s / 60;
         const h = (d.getHours() % 12) + m / 60;
-        if (minHand) minHand.setAttribute('transform', 'rotate(' + (m * 6) + ' 222 118)');
-        if (hourHand) hourHand.setAttribute('transform', 'rotate(' + (h * 30) + ' 222 118)');
+        if (minHand) minHand.setAttribute('transform', 'rotate(' + (m * 6) + ' 196 58)');
+        if (hourHand) hourHand.setAttribute('transform', 'rotate(' + (h * 30) + ' 196 58)');
         requestAnimationFrame(tick);
       }
       tick();
