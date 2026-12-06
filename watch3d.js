@@ -45,7 +45,7 @@ function init() {
   // soft orange glow behind the watch
   const glowTex = radialTexture('rgba(255,122,26,0.55)', 'rgba(255,122,26,0)');
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.scale.set(5.2, 5.2, 1); glow.position.z = -1.4; scene.add(glow);
+  glow.scale.set(3.4, 3.4, 1); glow.position.z = -1.4; scene.add(glow);
 
   const watch = new THREE.Group();
   scene.add(watch);
@@ -106,7 +106,7 @@ function init() {
   glass.position.z = 0.19; watch.add(glass);
 
   // straps that fade out
-  const strapMat = new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 0.78, metalness: 0.05, side: THREE.DoubleSide,
+  const strapMat = new THREE.MeshStandardMaterial({ color: '#1b1917', roughness: 0.82, metalness: 0.05, envMapIntensity: 0.35, side: THREE.DoubleSide,
     transparent: true, alphaMap: fadeTexture() });
   watch.add(strap(1, strapMat), strap(-1, strapMat));
 
@@ -149,7 +149,7 @@ function init() {
     const t = now / 1000;
 
     // scroll progress of the section through the viewport, 0..1
-    const r = section.getBoundingClientRect();
+    const r = stage.getBoundingClientRect();      // 0.5 = watch centred in the viewport
     pTarget = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1);
     p = damp(p, pTarget, 6, dt);
 
@@ -164,17 +164,18 @@ function init() {
     }
 
     // choreography driven by p
-    const face = smooth(0.12, 0.5, p);                  // turn to face the viewer
-    const dive = smooth(0.38, 0.66, p);                 // camera moves in
-    const game = smooth(0.44, 0.6, p);                  // screen switches to the game
+    const face = smooth(0.08, 0.42, p);                  // turn to face the viewer
+    const dive = smooth(0.3, 0.62, p);                 // camera moves in
+    const game = smooth(0.42, 0.54, p);                  // screen switches to the game
     watch.rotation.x = lerp(-0.62, 0.04, face) + tiltX + Math.sin(t * 0.8) * 0.02;
     watch.rotation.y = lerp(0.78, -0.12, face) + tiltY + spin;
     watch.rotation.z = lerp(0.18, 0, face);
     watch.position.y = Math.sin(t * 1.1) * 0.05;
-    camera.position.z = lerp(7.4, 4.35, dive);
+    camera.position.z = lerp(7.4, 5.3, dive);
     camera.position.y = lerp(0.15, 0, dive);
     camera.lookAt(0, 0, 0);
     glow.material.opacity = 0.7 + 0.3 * Math.sin(t * 1.6);
+    const gs = 3.4 * camera.position.z / 7.4; glow.scale.set(gs, gs, 1);
 
     bezelAngle = damp(bezelAngle, -scrollY * 0.0016, 5, dt);
     bezel.rotation.z = bezelAngle;
@@ -202,7 +203,7 @@ function fadeTexture() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256;
   const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#fff'); gr.addColorStop(1, '#000');
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, '#fff'); gr.addColorStop(1, '#000');
   g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   return new THREE.CanvasTexture(c);
 }
@@ -210,8 +211,8 @@ function fadeTexture() {
 function strap(sign, mat) {
   // a ribbon that leaves the lugs and curls back behind the watch
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, sign * 1.08, -0.06), new THREE.Vector3(0, sign * 1.55, -0.16),
-    new THREE.Vector3(0, sign * 2.1, -0.5), new THREE.Vector3(0, sign * 2.55, -1.15)]);
+    new THREE.Vector3(0, sign * 1.08, -0.06), new THREE.Vector3(0, sign * 1.45, -0.16),
+    new THREE.Vector3(0, sign * 1.85, -0.48), new THREE.Vector3(0, sign * 2.1, -1.0)]);
   const geo = new THREE.PlaneGeometry(0.84, 1, 1, 40);
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   const pt = new THREE.Vector3();
@@ -322,7 +323,7 @@ function drawScreen(c, t, game, shots) {
     // heartbeat vignette and label
     const beat = Math.pow(Math.max(0, Math.sin(t * 7.5)), 12);
     const vg = g.createRadialGradient(C, C, C * 0.55, C, C, C);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(150,10,10,${0.25 + 0.35 * beat})`);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(150,10,10,${0.12 + 0.35 * beat})`);
     g.globalAlpha = game; g.fillStyle = vg; g.fillRect(0, 0, S, S);
     g.fillStyle = 'rgba(0,0,0,0.55)';
     roundRect(g, C - 170, S - 170, 340, 58, 29); g.fill();
@@ -336,7 +337,7 @@ function frame(g, img, i, S, zoom, alpha) {
   // the strip has three round renders, 516 px each, at x = 2, 562, 1122
   const sx = 2 + i * 560, d = 516;
   const w = S * zoom, o = (S - w) / 2;
-  g.save(); g.globalAlpha = alpha;
+  g.save(); g.globalAlpha = alpha; g.filter = 'brightness(1.55) contrast(1.08)';
   g.drawImage(img, sx, 2, d, d, o, o, w, w);
   g.restore();
 }
