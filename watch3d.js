@@ -1,7 +1,6 @@
 // A Galaxy Watch built from primitives in Three.js for the "On my wrist" section.
 // Live time on the screen, a bezel that turns as you scroll, drag to spin, and as the
-// watch reaches the middle of the view the camera moves in and the screen cycles
-// through Wear OS style tiles about me. Falls back to the SVG watch on phones, reduced motion or no WebGL.
+// watch reaches the middle of the view the camera moves in. Falls back to the SVG watch on phones, reduced motion or no WebGL.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -161,8 +160,7 @@ function init() {
     // choreography driven by p
     const face = smooth(0.08, 0.42, p);                  // turn to face the viewer
     const dive = smooth(0.3, 0.62, p);                 // camera moves in
-    const tiles = smooth(0.42, 0.54, p);                 // screen switches to 'about me' tiles
-    watch.rotation.x = lerp(-0.62, 0.04, face) + tiltX + Math.sin(t * 0.8) * 0.02;
+        watch.rotation.x = lerp(-0.62, 0.04, face) + tiltX + Math.sin(t * 0.8) * 0.02;
     watch.rotation.y = lerp(0.78, -0.12, face) + tiltY + spin;
     watch.rotation.z = lerp(0.18, 0, face);
     watch.position.y = Math.sin(t * 1.1) * 0.05;
@@ -175,7 +173,7 @@ function init() {
     bezelAngle = damp(bezelAngle, -scrollY * 0.0016, 5, dt);
     bezel.rotation.z = bezelAngle;
 
-    drawScreen(screenCanvas, t, tiles);
+    drawScreen(screenCanvas, t);
     screenTex.needsUpdate = true;
     renderer.render(scene, camera);
     if (first) { first = false; stage.classList.add('is-3d'); }
@@ -238,9 +236,8 @@ function drawBezel() {
         g.fillStyle = EMBER; g.beginPath();
         g.moveTo(-16, -R(0.985)); g.lineTo(16, -R(0.985)); g.lineTo(0, -R(0.93)); g.fill();
       } else {
-        g.fillStyle = '#b6bfc9'; g.font = '600 44px Inter, system-ui, sans-serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(String(k), 0, -R(0.905));
+        g.strokeStyle = '#c3cbd4'; g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(0, -R(0.985)); g.lineTo(0, -R(0.925)); g.stroke();
       }
     } else {
       g.strokeStyle = '#7d8590'; g.lineWidth = 4; g.lineCap = 'round';
@@ -251,132 +248,40 @@ function drawBezel() {
   return c;
 }
 
-function drawScreen(c, t, game) {
+function drawScreen(c, t) {
+  // a clean face: minute ticks, a sweeping seconds dot and the time, nothing else
   const S = c.width, C = S / 2, g = c.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   const bg = g.createRadialGradient(C, C * 0.8, 0, C, C, C);
   bg.addColorStop(0, '#10161d'); bg.addColorStop(1, '#000');
   g.fillStyle = bg; g.fillRect(0, 0, S, S);
-
-  if (game < 1) {
-    g.globalAlpha = 1 - game;
-    const d = new Date();
-    const sec = d.getSeconds() + d.getMilliseconds() / 1000;
-    g.translate(C, C);
-    // minute ticks
-    g.strokeStyle = '#3a4048'; g.lineCap = 'round';
-    for (let k = 0; k < 60; k++) {
-      g.save(); g.rotate((k / 60) * Math.PI * 2);
-      g.lineWidth = k % 5 ? 3 : 5;
-      g.beginPath(); g.moveTo(0, -C * 0.96); g.lineTo(0, -C * (k % 5 ? 0.93 : 0.9)); g.stroke();
-      g.restore();
-    }
-    // seconds dot
-    g.save(); g.rotate((sec / 60) * Math.PI * 2);
-    g.shadowColor = EMBER; g.shadowBlur = 24; g.fillStyle = EMBER;
-    g.beginPath(); g.arc(0, -C * 0.86, 11, 0, Math.PI * 2); g.fill();
+  const d = new Date();
+  const sec = d.getSeconds() + d.getMilliseconds() / 1000;
+  g.translate(C, C);
+  g.strokeStyle = '#3a4048'; g.lineCap = 'round';
+  for (let k = 0; k < 60; k++) {
+    g.save(); g.rotate((k / 60) * Math.PI * 2);
+    g.lineWidth = k % 5 ? 3 : 5;
+    g.beginPath(); g.moveTo(0, -C * 0.96); g.lineTo(0, -C * (k % 5 ? 0.93 : 0.9)); g.stroke();
     g.restore();
-    // curved label
-    arcText(g, 'WEAR OS  ·  ANDROID  ·  WEB', C * 0.74, '600 26px Inter, system-ui, sans-serif', '#8B949E', 5);
-    // time
-    g.fillStyle = '#F5F7FA'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.font = '600 176px Inter, system-ui, sans-serif';
-    const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-    const wh = g.measureText(hh).width, wm = g.measureText(mm).width, gap = 56;
-    const x0 = -(wh + gap + wm) / 2;
-    g.textAlign = 'left';
-    g.fillText(hh, x0, 0); g.fillText(mm, x0 + wh + gap, 0);
-    g.fillStyle = EMBER; g.globalAlpha = (1 - game) * (sec % 2 < 1 ? 1 : 0.2);
-    g.beginPath(); g.arc(x0 + wh + gap / 2, -96, 11, 0, Math.PI * 2); g.arc(x0 + wh + gap / 2, -40, 11, 0, Math.PI * 2); g.fill();
-    g.globalAlpha = 1 - game;
-    g.fillStyle = '#8B949E'; g.textAlign = 'center'; g.font = '600 30px Inter, system-ui, sans-serif';
-    spaced(g, 'BENGALURU', 0, 56, 7);
-    // complications
-    const comps = [[-150, '6', 'APPS', 0.75], [0, '3', 'LIVE', 0.5], [150, '10', 'GAMES', 1]];
-    for (const [x, v, lab, f] of comps) {
-      const y = 190, r = 58;
-      g.lineWidth = 11; g.strokeStyle = '#1d242c'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = EMBER; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); g.stroke();
-      g.fillStyle = '#F5F7FA'; g.font = '600 44px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
-      g.fillText(v, x, y + 2);
-      g.fillStyle = '#8B949E'; g.font = '600 20px Inter, system-ui, sans-serif'; g.textBaseline = 'alphabetic';
-      spaced(g, lab, x, y + r + 38, 3);
-    }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   }
-
-  if (game > 0) {
-    g.globalAlpha = game;
-    g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
-    const bg2 = g.createRadialGradient(C, C * 0.8, 0, C, C, C);
-    bg2.addColorStop(0, '#141a22'); bg2.addColorStop(1, '#000');
-    g.fillStyle = bg2; g.fillRect(0, 0, S, S);
-    const period = 2.6, n = TILES.length;
-    const idx = Math.floor(t / period) % n, local = (t % period) / period;
-    const fadeIn = clamp(local / 0.14, 0, 1), fadeOut = clamp((1 - local) / 0.12, 0, 1);
-    const a = game * Math.min(fadeIn, fadeOut);
-    drawTile(g, TILES[idx], S, a, fadeIn);
-    // page dots
-    g.globalAlpha = game;
-    for (let i = 0; i < n; i++) {
-      g.fillStyle = i === idx ? EMBER : '#3a4048';
-      g.beginPath(); g.arc(C + (i - (n - 1) / 2) * 26, S - 96, i === idx ? 8 : 6, 0, Math.PI * 2); g.fill();
-    }
-    g.globalAlpha = 1;
-  }
-}
-
-const TILES = [
-  { top: 'HELLO, I AM', big: 'Aditya', sub: 'ANDROID & WEAR OS DEV', ring: 1 },
-  { top: 'STUDYING', big: 'B.Tech', sub: 'CSE · DSATM BENGALURU', ring: 0.5 },
-  { top: 'BUILT', big: '6', sub: 'PROJECTS · 3 LIVE', ring: 0.75 },
-  { top: 'WON', big: '1st', sub: 'PLACE AT IDT', ring: 1 },
-  { top: 'RIGHT NOW', big: 'Open', sub: 'TO INTERNSHIPS', ring: 0.9 },
-];
-
-function drawTile(g, tile, S, alpha, grow) {
-  const C = S / 2;
-  g.save(); g.globalAlpha = alpha; g.translate(C, C);
-  const r = C * 0.8;
-  g.lineCap = 'round'; g.lineWidth = 14;
-  g.strokeStyle = '#1d242c'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
-  g.strokeStyle = EMBER; g.shadowColor = EMBER; g.shadowBlur = 18;
-  g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * tile.ring * (1 - Math.pow(1 - grow, 3))); g.stroke();
-  g.shadowBlur = 0;
-  g.textAlign = 'center';
-  g.fillStyle = '#8B949E'; g.font = '600 30px Inter, system-ui, sans-serif'; g.textBaseline = 'alphabetic';
-  spaced(g, tile.top, 0, -118, 7);
-  g.fillStyle = '#F5F7FA'; g.font = '700 150px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
-  let size = 150; while (g.measureText(tile.big).width > S * 0.62 && size > 60) { size -= 6; g.font = `700 ${size}px Inter, system-ui, sans-serif`; }
-  g.fillText(tile.big, 0, 6);
-  g.fillStyle = EMBER; g.font = '600 28px Inter, system-ui, sans-serif'; g.textBaseline = 'alphabetic';
-  spaced(g, tile.sub, 0, 132, 4);
+  // seconds: a thin orange arc that fills over the minute, with a glowing head
+  g.lineWidth = 6; g.strokeStyle = 'rgba(255,122,26,0.35)';
+  g.beginPath(); g.arc(0, 0, C * 0.84, -Math.PI / 2, -Math.PI / 2 + (sec / 60) * Math.PI * 2); g.stroke();
+  g.save(); g.rotate((sec / 60) * Math.PI * 2);
+  g.shadowColor = EMBER; g.shadowBlur = 24; g.fillStyle = EMBER;
+  g.beginPath(); g.arc(0, -C * 0.84, 11, 0, Math.PI * 2); g.fill();
   g.restore();
+  // time
+  g.fillStyle = '#F5F7FA'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = '600 200px Inter, system-ui, sans-serif';
+  const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+  const wh = g.measureText(hh).width, wm = g.measureText(mm).width, gap = 60;
+  const x0 = -(wh + gap + wm) / 2, y0 = 70;
+  g.fillText(hh, x0, y0); g.fillText(mm, x0 + wh + gap, y0);
+  g.fillStyle = EMBER; g.globalAlpha = sec % 2 < 1 ? 1 : 0.2;
+  g.beginPath(); g.arc(x0 + wh + gap / 2, y0 - 112, 12, 0, Math.PI * 2); g.arc(x0 + wh + gap / 2, y0 - 46, 12, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+  g.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-function arcText(g, text, r, font, color, tracking) {
-  g.save(); g.font = font; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const widths = [...text].map((ch) => g.measureText(ch).width + tracking);
-  const total = widths.reduce((a, b) => a + b, 0);
-  let a = -total / r / 2;
-  [...text].forEach((ch, i) => {
-    const mid = a + widths[i] / 2 / r;
-    g.save(); g.rotate(mid); g.fillText(ch, 0, -r); g.restore();
-    a += widths[i] / r;
-  });
-  g.restore();
-}
-
-function spaced(g, text, x, y, tracking) {
-  const ws = [...text].map((ch) => g.measureText(ch).width);
-  const total = ws.reduce((a, b) => a + b, 0) + tracking * (text.length - 1);
-  let cx = x - total / 2;
-  const align = g.textAlign; g.textAlign = 'left';
-  [...text].forEach((ch, i) => { g.fillText(ch, cx, y); cx += ws[i] + tracking; });
-  g.textAlign = align;
-}
-
-function roundRect(g, x, y, w, h, r) {
-  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-}
